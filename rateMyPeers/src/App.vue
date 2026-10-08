@@ -10,15 +10,27 @@
 <div class="app">
 
 
-<nav>
-  <div></div>
-  <div class="links-right">
-    <RouterLink class="bg-gray-800" to="/signin">Login</RouterLink>
-    <RouterLink to="/signup">Create Account</RouterLink>
+<nav class="bg-[#69151a] h-20 flex justify-between items-center">
+
+  <div>
+    <p>logo</p>
   </div>
+
+  <div>
+    <input placeholder="Search Bar" class="border-dashed border-2">
+  </div>
+
+  <div class="links-right">
+    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/signin">Login</RouterLink>
+    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/signup">Create Account</RouterLink>
+    <!--needs v-if statements to handle when visible/usable-->
+    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/">Logout</RouterLink>
+    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/">View Account</RouterLink> <!--change to profile picture-->
+  </div>
+
 </nav>
 
-<main>
+<main class="bg-[#fcd895] h-full w-full p-20">
   <RouterView></RouterView>
 </main>
 
@@ -32,6 +44,7 @@
 html, body, * {
   margin: 0;
   padding: 0;
+  font-family: "Saira", sans-serif;
 }
 
 .app {
@@ -39,21 +52,10 @@ html, body, * {
   width: 100vw;
   justify-self: center;
   box-sizing: border-box;
-  padding: 20px;
   display: flex;
   flex-direction: column;
   position: relative;
   max-height: 100%;
-}
-
-nav {
-  background-color: #61131b;
-  height: 80px;
-}
-
-main {
-  background-color: #fadb87;
-  height: 100%;
 }
 
 .links-right {

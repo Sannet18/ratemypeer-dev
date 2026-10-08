@@ -1,9 +1,34 @@
-<script setup></script>
+<script setup>
+
+import {ref, reactive, computed} from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+
+const router = useRouter();
+const route = useRoute();
+const showPass = ref(false);
+const formData = reactive({
+    username: "",
+    password: "",
+})
+
+</script>
 
 <template>
 
 
-<h1>Login</h1>
+
+<h1>Please Enter Your Creditionals</h1>
+<form>
+
+    <label for="username">Username</label><br>
+    <input v-model="formData.username" class="border-dashed border-2"><br>
+
+    <label for="password">Password</label><br>
+    <input v-model="formData.password" class="border-dashed border-2"><br><br>
+
+    <button class="border-dashed border-2">Log In</button>
+
+</form>
 
 </template>
 
