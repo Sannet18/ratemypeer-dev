@@ -1,11 +1,17 @@
 <script setup></script>
 
 <template>
-  <h1>You did it!</h1>
-  <p>
-    Visit <a href="https://vuejs.org/" target="_blank" rel="noopener">vuejs.org</a> to read the
-    documentation
-  </p>
+
+<nav>
+  <div class="links-left"></div>
+  <div class="links-right">
+    <RouterLink to="/signin">Login</RouterLink>
+    <RouterLink to="/signup">Create Account</RouterLink>
+  </div>
+</nav>
+
+<RouterView></RouterView>
+
 </template>
 
 <style scoped></style>
