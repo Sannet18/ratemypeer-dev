@@ -10,33 +10,47 @@ const formData = reactive({
     username: "",
     password: "",
     email: "",
-    name: "",
+    firstName: "",
+    lastName: "",
 })
 
 </script>
 
 <template>
 
+<div class="flex justify-center items-center">
 
+<div class="h-165 w-100 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex justify-center items-center">
 
-<h1>Please Enter Your Creditionals</h1>
-<form>
+    <div class="flex-row">
 
-    <label for="username">Username</label><br>
-    <input v-model="formData.username" class="border-dashed border-2"><br>
+    <h1 class="text-2xl">Please Enter Your Creditionals</h1><br>
+    <form>
 
-    <label for="password">Password</label><br>
-    <input v-model="formData.password" class="border-dashed border-2"><br>
-    
-    <label for="password">Email</label><br>
-    <input v-model="formData.email" class="border-dashed border-2"><br>
-    
-    <label for="password">name</label><br>
-    <input v-model="formData.name" class="border-dashed border-2"><br><br>
+        <label for="username">Username</label><br>
+        <input v-model="formData.username" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="User123"><br><br>
 
-    <button class="border-dashed border-2">Create Account</button>
+        <label for="password">Password</label><br>
+        <input v-model="formData.password" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="*************"><br><br>
 
-</form>
+        <label for="email">Email Address</label><br>
+        <input v-model="formData.email" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="jdoe@eagles.bridgewater.edu"><br><br>
+        
+        <label for="firstName">First Name</label><br>
+        <input v-model="formData.firstName" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="John"><br><br>
+        
+        <label for="lastName">Last Name</label><br>
+        <input v-model="formData.lastName" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="Doe"><br><br>
+        
+        <button class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Create Account</button>
+
+    </form>
+
+    </div> 
+
+</div>
+
+</div>
 
 </template>
 

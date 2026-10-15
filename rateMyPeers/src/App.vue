@@ -1,6 +1,9 @@
 <script setup>
 
+import { useRoute, useRouter } from 'vue-router';
 
+const route = useRoute();
+const router = useRouter();
 
 </script>
 
@@ -12,20 +15,20 @@
 
 <nav class="bg-[#69151a] h-20 flex justify-between items-center">
 
-  <div>
-    <p>logo</p>
+  <div class="flex">
+    <img src="../public/Bridgewater-College-BC-Mark.png" class="h-13 ml-5">
+    <RouterLink to="/" class="text-white text-xl ml-5 mt-5">RateMyPeers</RouterLink>
   </div>
 
   <div>
-    <input placeholder="Search Bar" class="border-dashed border-2">
+    <input placeholder="Search Bar" class="text-black rounded-xl w-150 px-5 py-1 bg-white">
   </div>
 
   <div class="links-right">
-    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/signin">Login</RouterLink>
-    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/signup">Create Account</RouterLink>
-    <!--needs v-if statements to handle when visible/usable-->
-    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/">Logout</RouterLink>
-    <RouterLink class="bg-[#7d1920] text-white text-md p-6 align-center border-dashed border-2 rounded-md mr-5 mt-5 hover:bg-[#9e2028]" to="/">View Account</RouterLink> <!--change to profile picture-->
+    <RouterLink v-if="['/', '/signup'].includes(route.path)" class="text-black text-lg px-2 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:text-white" to="/signin">Log In</RouterLink>
+    <RouterLink v-if="['/', '/signin'].includes(route.path)" class="bg-[#470c0c] text-white text-md px-3 py-2 align-center rounded-xl mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/signup">Sign Up</RouterLink>
+    <RouterLink v-if="['/home'].includes(route.path)" class="bg-[#7d1920] text-white text-md px-3 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/">Logout</RouterLink>
+    <RouterLink v-if="['/home'].includes(route.path)" class="bg-[#7d1920] text-white text-md px-3 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/">View Account</RouterLink> <!--change to profile picture-->
   </div>
 
 </nav>
@@ -42,8 +45,6 @@
 <style scoped>
 
 html, body, * {
-  margin: 0;
-  padding: 0;
   font-family: "Saira", sans-serif;
 }
 
@@ -59,11 +60,8 @@ html, body, * {
 }
 
 .links-right {
-    padding: 20px;
-    margin-right: 10px;
     display: flex;
     justify-content: flex-end;
-    gap: 10px;
 }
 
 </style>

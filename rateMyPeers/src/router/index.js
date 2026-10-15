@@ -4,6 +4,8 @@ import Landing from '../views/landingPage.vue'
 import CreateAcc from '../views/createAccPage.vue'
 import Login from '../views/loginPage.vue'
 import Home from '../views/homePage.vue'
+import ViewAcc from '../views/viewAccPage.vue'
+import NotFound from '../views/notFoundPage.vue'
 
 
 const router = createRouter({
@@ -13,6 +15,8 @@ const router = createRouter({
     { path: '/signin', name: "login", component: Login },
     { path: '/signup', name: "createAcc", component: CreateAcc },
     { path: '/home', name: "home", component: Home },
+    { path: '/account', name: "account", component: ViewAcc },
+    { path: '/:pathMatch(.*)*', name: "notFound", component: NotFound },
   ],
 })
 
