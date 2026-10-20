@@ -7,8 +7,9 @@ import Home from '../views/homePage.vue'
 import ViewAcc from '../views/viewAccPage.vue'
 import NotFound from '../views/notFoundPage.vue'
 import StudentPage from '../views/studentPage.vue'
+import ReviewTicket from '../views/reviewTicket.vue'
 import Review from '../views/review.vue'
-import Report from '../views/reportTicket.vue'
+import ReportTicket from '../views/reportTicket.vue'
 
 
 const router = createRouter({
@@ -21,19 +22,16 @@ const router = createRouter({
     { path: "/student", name: "studentPage", component: StudentPage,
       children: [
         {
-          path: 'review', /*leaving a review on page, editing a review, or viewing reviews*/
+          path: '', /*leaving a review on page, editing a review, or viewing reviews*/
+          name: "review",
           components: {
             "review": Review,
           }
         },
-        {
-          path: 'report', /*leaving a report on a page or review*/
-          components: {
-            "report": Report,
-          }
-        }
       ]
-     },
+    },
+    { path: '/review', name: "reviewTicket", component: ReviewTicket},
+    { path: '/report', name: "reportTicket", component: ReportTicket },
     { path: '/account', name: "account", component: ViewAcc },
     { path: '/:pathMatch(.*)*', name: "notFound", component: NotFound },
   ],

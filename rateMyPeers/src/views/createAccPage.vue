@@ -23,7 +23,7 @@ const passVals = [
   { id: 3, text: 'Must have 1 uppercase character', check: () => /[A-Z]/.test(formData.password) },
   { id: 4, text: 'Must have 1 lowercase character', check: () => /[a-z]/.test(formData.password) },
   { id: 5, text: 'Must have 1 number', check: () => /[0-9]/.test(formData.password) },
-  { id: 6, text: 'Must have 1 special character', check: () => /[!@#$%^&*?]/.test(formData.password) }
+  { id: 6, text: 'Must have 1 special character', check: () => /[!#$%&*?:@/]/.test(formData.password) }
 ]
 
 const firstNameVal = [
@@ -35,7 +35,7 @@ const lastNameVal = [
 ]
 
 const emailVal = [
-  { id: 9, text: 'Must be a valid Bridgewater College email address', check: () => /["@eagles.bridgewater.edu"]/.test(formData.email) },
+  { id: 9, text: 'Must be a valid Bridgewater College email address', check: () => /@eagles.bridgewater.edu/.test(formData.email) },
 ]
 
 const userValsShown = computed(() => userVals.filter(r=>!r.check()))

@@ -8,9 +8,22 @@ const studentName = ref('John Doe')
 
 <template>
 
-    <h1>studentName.value</h1>
+    <div>
 
-    <RouterView></RouterView>
+        <!--remove after testing-->
+        <RouterLink to="/home">Test Home Page</RouterLink><br>
+        <RouterLink to="/review">Test Review Ticket</RouterLink><br>
+        <RouterLink to="/report">Test Report Ticket</RouterLink><br>
+
+        <h1>Student Name</h1>
+
+    </div>
+
+    <div>
+        <!--v-for for however many reviews a user has, populate each instance using the data-->
+        <RouterView name="review"></RouterView>
+
+    </div>
 
 </template>
 

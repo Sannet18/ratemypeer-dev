@@ -42,7 +42,7 @@ const userExists = ref(true)
 
         <span v-if="!userExists" class="text-red-700 text-xs">*Username or Password is Incorrect*</span><br>
         <button @click.prevent="handleLogin" :disabled="!isFormFilled" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Log In</button>
-
+        <RouterLink to="/home">Test Home</RouterLink> <!--remove after testing-->
     </form>
 
     </div> 

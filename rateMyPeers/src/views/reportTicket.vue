@@ -28,7 +28,7 @@ const isFormFilled = computed(() => {
     <form>
 
         <label for="reason">Reason for Report:</label><br>
-        <input type="text" v-model="formData.reason" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="User123"><br><br>
+        <textarea v-model="formData.reason" class="bg-white rounded-xl h-40 w-80 mt-2 px-4 py-2" placeholder="This review is..."></textarea><br><br>
 
 
         <button @click.prevent="handleReport" :disabled="!isFormFilled" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Submit Report</button>
