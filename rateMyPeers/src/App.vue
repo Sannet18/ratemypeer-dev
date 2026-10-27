@@ -16,7 +16,7 @@ const router = useRouter();
 <nav class="bg-[#69151a] h-20 flex justify-between items-center">
 
   <div class="flex">
-    <img src="../public/Bridgewater-College-BC-Mark.png" class="h-13 ml-5">
+    <img src="../Bridgewater-College-BC-Mark.png" class="h-13 ml-5" alt="bridgewater college logo">
     <RouterLink to="/" class="text-white text-xl ml-5 mt-5">RateMyPeers</RouterLink>
   </div>
 
@@ -34,7 +34,9 @@ const router = useRouter();
 
 </nav>
 
-<main class="bg-[#fcd895] h-full w-full p-20">
+<img class="mt-20 absolute h-full w-full z-[-1]" src="/ernie.jpeg">
+
+<main class="bg-[#fcd895] opacity-90 w-full p-20">
   <RouterView></RouterView>
 </main>
 

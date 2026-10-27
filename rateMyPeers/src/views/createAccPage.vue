@@ -2,9 +2,11 @@
 
 import {ref, reactive, computed} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useStore } from '../stores/store.js'
 
 const router = useRouter();
 const route = useRoute();
+const store = useStore();
 const showPass = ref(false);
 const formData = reactive({
     username: "",
@@ -48,12 +50,24 @@ const isFormValid = computed(() => userValsShown.value.length === 0 && passValsS
 
 const userExists = ref(false)
 
+const handleCreate = async () => { 
+    if (isFormValid.value) {
+        const success = await store.createAcc({...formData})
+    if (success) {
+        router.push('/signin')
+        userExists.value = false;
+    } else {
+        userExists.value = true;
+    }
+  }
+}
+
 
 </script>
 
 <template>
 
-<div class="flex justify-center items-center gap-20">
+<div class="flex justify-center gap-20">
 
 <div class="flex justify-center items-center">
 

@@ -2,9 +2,11 @@
 
 import {ref, reactive, computed} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useStore } from '../stores/store.js'
 
 const router = useRouter();
 const route = useRoute();
+const store = useStore();
 const formData = reactive({
     keyword1: "",
     keyword2: "",

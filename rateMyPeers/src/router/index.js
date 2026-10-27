@@ -23,7 +23,7 @@ const router = createRouter({
       children: [
         {
           path: '', /*leaving a review on page, editing a review, or viewing reviews*/
-          name: "review",
+          name: "reviewStudent",
           components: {
             "review": Review,
           }
@@ -32,7 +32,17 @@ const router = createRouter({
     },
     { path: '/review', name: "reviewTicket", component: ReviewTicket},
     { path: '/report', name: "reportTicket", component: ReportTicket },
-    { path: '/account', name: "account", component: ViewAcc },
+    { path: '/account', name: "account", component: ViewAcc,
+      children: [
+        {
+          path: '', /*leaving a review on page, editing a review, or viewing reviews*/
+          name: "reviewSelf",
+          components: {
+            "review": Review,
+          }
+        },
+      ]
+     },
     { path: '/:pathMatch(.*)*', name: "notFound", component: NotFound },
   ],
 })

@@ -1,44 +1,80 @@
 <script setup>
 
-import {ref, reactive, computed} from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { ref, computed, reactive } from 'vue'
+import { useStore } from '../stores/store.js'
 
-const router = useRouter();
-const route = useRoute();
-const showPass = ref(false);
+const store = useStore();
+
 const formData = reactive({
-    username: "",
-    password: "",
-    email: "",
-    firstName: "",
-    lastName: "",
+    username: "Username",
+    firstName: "First",
+    lastName: "Last",
+    pfp: "",
+    year: "Year",
+    major: "Major",
 })
+
+const userVals = [
+  { id: 1, text: 'Must be at least 5 characters', check: () => formData.firstName.length >= 5 },
+]
+
+const firstNameVals = [
+  { id: 2, text: 'Cannot be empty', check: () => formData.lastName.length >= 1 },
+]
+
+const lastNameVals = [
+  { id: 3, text: 'Cannot be empty', check: () => formData.lastName.length >= 1 },
+]
+
+const userValsShown = computed(() => userVals.filter(r=>!r.check()))
+const firstValsShown = computed(() => firstNameVals.filter(r=>!r.check()))
+const lastValsShown = computed(() => lastNameVals.filter(r=>!r.check()))
+
+const isFormValid = computed(() => userValsShown.value.length === 0 && firstValsShown.value.length === 0 && lastValsShown.value.length === 0)
+
+const userExists = ref(false)
+
+const handleModify= async () => { 
+    if (isFormValid.value) {
+        const success = await store.modifyAcc({...formData})
+    if (success) {
+        userExists.value = false;
+    } else {
+        userExists.value = true;
+    }
+  }
+}
+
 
 </script>
 
 <template>
 
-<div class="flex justify-center items-center">
+    <div>
 
-<div class="h-100 w-100 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex justify-center items-center">
+        <!--editable-->
+        <img src="/circle.png" class="h-30 mb-7">
+        <h1 class="text-4xl mb-5"><input type="text" v-model="formData.firstName"> <input type="text" v-model="formData.lastName"></h1>
+        <p class="text-lg"><input type="text" v-model="formData.username"></p>
+        <p class="text-lg"><input type="text" v-model="formData.year"></p>
+        <p class="text-lg"><input type="text" v-model="formData.major"></p>
 
-    <div class="flex-row">
+        <button class="text-xl bg-red-400 rounded-xl px-3 py-1 hover:text-white mt-5" @click.prevent="handleModify" :disabled="!isFormValid">Update Changes</button>
 
-        <h3>profile picture</h3><br>
 
-        <h1 class="text-2xl">Your Account</h1><br>
+    </div>
 
-        <h3>Username: </h3>
-        <h3>Password: </h3>
-        <h3>Email: </h3>
-        <h3>Name: </h3>
+    <div class="mt-5">
+        <!--v-for for however many reviews a user has, populate each instance using the data-->
+        <RouterView name="review"></RouterView>
+        <RouterView name="review"></RouterView>
+        <RouterView name="review"></RouterView>
         
+        <br>
+        <button class="text-xl rounded-xl bg-red-400 px-3 py-1 hover:text-white">See More</button>
 
-    </div> 
+    </div>
 
-</div>
-
-</div>
 
 </template>
 

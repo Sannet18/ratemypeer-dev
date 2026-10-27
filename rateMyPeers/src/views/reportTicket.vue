@@ -2,9 +2,12 @@
 
 import {ref, reactive, computed} from 'vue'
 import { useRouter, useRoute } from 'vue-router'
+import { useStore } from '../stores/store.js'
+
 
 const router = useRouter();
 const route = useRoute();
+const store = useStore();
 const formData = reactive({
     reason: "",
 })
@@ -18,7 +21,7 @@ const isFormFilled = computed(() => {
 
 <template>
 
-<div class="flex justify-center items-center">
+<div class="flex justify-center h-155">
 
 <div class="h-100 w-100 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex justify-center items-center">
 
