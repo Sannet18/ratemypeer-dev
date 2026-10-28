@@ -7,3 +7,8 @@ db.sqlite3
 *.log
 staticfiles/
 media/
+
+docker-compose.yml
+Dockerfile
+
+rate_my_peer_before_migration.backup
