@@ -37,6 +37,9 @@ export const useStore = defineStore("store", () => {
 
   const allReports = ref([])
 
+  const notifMsg = ref("")
+  const msgIsVisible = ref(false)
+
   const capitalUser = computed(() => {
     if (!currUser.value) return ''
     const name = currUser.value.username
@@ -145,11 +148,18 @@ export const useStore = defineStore("store", () => {
         return false
       }
     }
+
+  function generateEmailCode() {
+
+  }
+
+  function verifyEmail(code) {
+
+  }
     
 
   function signOut() {
     currUser.value = { username: null }
-    currChat.value = null
     localStorage.removeItem('username')
     localStorage.removeItem('authToken')
   }
@@ -320,11 +330,25 @@ export const useStore = defineStore("store", () => {
   }
 
 
+  async function showSuccess(msg = "", duration = 3000) {
+    notifMsg.value = msg
+    msgIsVisible.value = true
 
-  return { currUser, capitalUser, targetUser, errorState, successMsg, isAuth, 
-        profileData, showProfile, outReports, inReports, userReviews, allReports, 
-        getProfile, signIn, createAcc, modifyAcc, signOut, findUser, getReviews, sendReview, 
-        getReports, getInReports, getOutReports, sendReport, }
+    setTimeout(() => {
+      notifMsg.value = ""
+      msgIsVisible.value = false
+    }, duration)
+  }
+
+
+
+
+  return { currUser, capitalUser, targetUser, errorState, successMsg, isAuth, profileData, 
+    showProfile, outReports, inReports, userReviews, allReports, notifMsg, msgIsVisible, 
+    getProfile, signIn, createAcc, modifyAcc, generateEmailCode, verifyEmail, signOut, 
+    findUser, getReviews, sendReview, getReports, getInReports, getOutReports, sendReport,
+    showSuccess 
+  }
 
 
 })

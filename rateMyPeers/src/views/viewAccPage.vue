@@ -14,6 +14,7 @@ const formData = reactive({
     major: "Major",
 })
 
+
 const userVals = [
   { id: 1, text: 'Must be at least 5 characters', check: () => formData.firstName.length >= 5 },
 ]
@@ -38,11 +39,23 @@ const handleModify= async () => {
     if (isFormValid.value) {
         const success = await store.modifyAcc({...formData})
     if (success) {
+        store.showSuccess()
         userExists.value = false;
     } else {
         userExists.value = true;
     }
   }
+}
+
+const allReviewsVisible = ref(false)
+
+function toggleReviewsVisible() {
+    if (allReviewsVisible) {
+
+    } else {
+
+    }
+    allReviewsVisible.value = !allReviewsVisible.value
 }
 
 
@@ -54,7 +67,8 @@ const handleModify= async () => {
 
         <!--editable-->
         <img src="/circle.png" class="h-30 mb-7">
-        <h1 class="text-4xl mb-5"><input type="text" v-model="formData.firstName"> <input type="text" v-model="formData.lastName"></h1>
+        <h1 class="text-4xl mb-5"><input type="text" class="w-60" v-model="formData.firstName"> <br>
+        <input type="text" class="w-60" v-model="formData.lastName"></h1>
         <p class="text-lg"><input type="text" v-model="formData.username"></p>
         <p class="text-lg"><input type="text" v-model="formData.year"></p>
         <p class="text-lg"><input type="text" v-model="formData.major"></p>
@@ -71,7 +85,8 @@ const handleModify= async () => {
         <RouterView name="review"></RouterView>
         
         <br>
-        <button class="text-xl rounded-xl bg-red-400 px-3 py-1 hover:text-white">See More</button>
+        <button class="text-xl rounded-xl bg-red-400 px-3 py-1 hover:text-white" @click.prevent="toggleReviewsVisible" v-if="!allReviewsVisible">See More</button>
+        <button class="text-xl rounded-xl bg-red-400 px-3 py-1 hover:text-white" @click.prevent="toggleReviewsVisible" v-if="allReviewsVisible">See Less</button>
 
     </div>
 

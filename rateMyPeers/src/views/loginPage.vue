@@ -24,6 +24,7 @@ const handleLogin = async () => {
     if (isFormFilled.value) {
         const success = await store.signIn(formData.username, formData.password)
         if (success) {
+            store.showSuccess()
             userExists.value = true;
             router.push('/home')
         } else {

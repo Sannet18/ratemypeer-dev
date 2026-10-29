@@ -9,12 +9,23 @@ const router = useRouter();
 const route = useRoute();
 const store = useStore();
 const formData = reactive({
+    review: "", /*Review object sent with*/
     reason: "",
 })
 
 const isFormFilled = computed(() => {
     return Object.values(formData).every(val => val.trim() !== '')
 })
+
+const handleReport = async () => { 
+    if (isFormFilled.value) {
+        const success = await store.sendReport({...formData})
+        if (success) {
+            store.showSuccess()
+            router.push('/home')
+        }
+    }
+}
 
 </script>
 

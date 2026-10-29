@@ -22,6 +22,18 @@ const isFormFilled = computed(() => {
     return Object.values(formData).every(val => val.trim() !== '')
 })
 
+const handleReview = async () => { 
+    store.showSuccess()
+    if (isFormFilled.value) {
+        const success = await store.sendReport({...formData})
+        if (success) {
+            store.showSuccess()
+            router.push('/student') /*last student page w/ new review*/
+        }
+    }
+}
+
+
 </script>
 
 <template>

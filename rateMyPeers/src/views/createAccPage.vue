@@ -51,13 +51,14 @@ const isFormValid = computed(() => userValsShown.value.length === 0 && passValsS
 const userExists = ref(false)
 
 const handleCreate = async () => { 
-    if (isFormValid.value) {
-        const success = await store.createAcc({...formData})
+  if (isFormValid.value) {
+    const success = await store.createAcc({...formData})
     if (success) {
-        router.push('/signin')
-        userExists.value = false;
+      store.showSuccess()
+      router.push('/verify')
+      userExists.value = false;
     } else {
-        userExists.value = true;
+      userExists.value = true;
     }
   }
 }
@@ -98,7 +99,8 @@ const handleCreate = async () => {
         <input v-model="formData.lastName" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="Doe"><br><br>
         
         <button @click.prevent="handleCreate" :disabled="!isFormValid" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Create Account</button>
-
+        <RouterLink to="/verify">Test Verify</RouterLink> <!--remove after testing-->
+ 
     </form>
 
 

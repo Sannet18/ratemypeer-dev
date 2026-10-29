@@ -3,6 +3,7 @@ import { createRouter, createWebHistory } from 'vue-router'
 import Landing from '../views/landingPage.vue'
 import CreateAcc from '../views/createAccPage.vue'
 import Login from '../views/loginPage.vue'
+import VerifyEmail from '../views/verifyEmail.vue'
 import Home from '../views/homePage.vue'
 import ViewAcc from '../views/viewAccPage.vue'
 import NotFound from '../views/notFoundPage.vue'
@@ -18,6 +19,7 @@ const router = createRouter({
     { path: '/', name: "landing", component: Landing },
     { path: '/signin', name: "login", component: Login },
     { path: '/signup', name: "createAcc", component: CreateAcc },
+    { path: '/verify', name: "verifyEmail", component: VerifyEmail },
     { path: '/home', name: "home", component: Home, },
     { path: "/student", name: "studentPage", component: StudentPage,
       children: [
