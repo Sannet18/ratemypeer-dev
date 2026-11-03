@@ -2,6 +2,8 @@ from django.db import models
 from django.contrib.auth.models import AbstractBaseUser
 from django.utils import timezone
 
+
+from django.conf import settings
 from .managers import UserManager
 
     # Keep your other fields below
@@ -66,3 +68,42 @@ class User(AbstractBaseUser):
 
     def __str__(self):
         return self.username
+    
+    
+    
+class EmailVerification(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    code_hash = models.TextField()
+    expires_at = models.DateTimeField()
+    attempts = models.SmallIntegerField(default=0)
+    used_at = models.DateTimeField(null=True)
+    created_at = models.DateTimeField()
+    
+    class Meta:
+        managed = False
+        db_table = 'email_verifications'
+        
+        
+class PasswordReset(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token_hash = models.TextField()
+    expires_at = models.DateTimeField()
+    used_at = models.DateTimeField(null=True)
+    created_at = models.DateTimeField()
+    
+    class Meta:
+        managed = False
+        db_table =  'password_resets'
+        
+        
+class PasswordChangeNotice(models.Model):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE)
+    token_hash = models.TextField()
+    expires_at = models.DateTimeField()
+    action = models.TextField(null=True)
+    resolved_at = models.DateTimeField(null=True)
+    created_at = models.DateTimeField()
+    
+    class Meta:
+        managed = False
+        db_table = 'password_change_notices'
