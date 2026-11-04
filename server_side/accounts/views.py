@@ -133,24 +133,6 @@ def resend_verification(request):
     return Response(status=204)
 
 
-
-# @api_view(["POST"])
-# @permission_classes([AllowAny])
-# def login_user(request):
-#     # This function is a placeholder for the login functionality.
-#     # You can implement the login logic here using Django's authentication system.
-#     serializer = LoginSerializer(data=request.data)
-#     serializer.is_valid(raise_exception=True)
-#     if limited(request, 'login', 10, 900):
-#         return Response({'detail': 'Too many login attempts.'}, status=429)
-#     a = serializer.validated_data
-#     user = User.objects.filter(email__iexact=a['email']).first()
-#     if not user or not user.check_password(a['password']):
-#         return Response({'detail': 'Invalid credentials.'}, status=401)
-#     if user.status != 'active' or user.email_verified_at is None:
-#         return Response({'detail': 'Account banned or email not verified.'}, status=403)
-#     token, _ = Token.objects.get_or_create(user=user)
-#     return Response({'token': token.key, 'user': public_user(user)}, status=200)
     
     
 @api_view(["POST"])

@@ -9,4 +9,5 @@ urlpatterns = [
     path('reviews/<int:review_id>/history', views.review_history),
     path('review/<int:review_id>/reports', views.report_review),
     path('users/<int:user_id>/reports', views.report_user),
+    path('keywords', views.get_keywords),
 ]

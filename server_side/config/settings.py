@@ -52,9 +52,6 @@ INSTALLED_APPS = [
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework.authentication.TokenAuthentication',
-    ],
-    'DEFAULT_AUTHENTICATION_CLASSES': [
         'accounts.authentication.BearerTokenAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
@@ -105,6 +102,9 @@ DATABASES = {
         "PASSWORD": env('DB_PASSWORD'),
         "HOST": env('DB_HOST'),
         "PORT": env('DB_PORT', default='5432'),
+        "TEST":{
+            "NAME": 'test_rate_my_peer_db',
+        }
     }
 }
 

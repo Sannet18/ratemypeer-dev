@@ -6,6 +6,7 @@ from rest_framework.response import Response
 from accounts.models import User
 from .models import Review, ReviewVersion, Report, ReportAppeal
 from .serializers import ReviewInputSerializer
+from .models import AllowedKeyword
 
 
 def review_json(review, user):
@@ -117,15 +118,21 @@ def review_detail(request, review_id):
         return Response({'detail': 'No review fields supplied.'}, status=400)
     
     with transaction.atomic():
-        ReviewVersion.objects.create(review=review, rating=review.rating, keywords=review.keywords, message=review.message, saved_at=timezone.now())
-        
         for field in ('rating', 'keywords', 'message'):
             if field in a:
                 setattr(review, field, a[field])
-                
+
         review.edited = True
         review.updated_at = timezone.now()
-        review.save(update_fields=['rating', 'keywords', 'message', 'edited', 'updated_at'])
+        review.save(
+            update_fields=[
+                'rating',
+                'keywords',
+                'message',
+                'edited',
+                'updated_at'
+            ]
+    )
         
     return Response(review_json(review, request.user))
 
@@ -190,3 +197,16 @@ def report_user(request, user_id):
         return Response({'detail': 'Already reported by you.'}, status=409)
     
     return Response(report_json(report), status=201)
+
+
+@api_view(['GET'])
+@permission_classes([AllowAny])
+def get_keywords(request):
+    keywords = AllowedKeyword.objects.order_by('label').values_list(
+        'label',
+        flat=True
+    )
+
+    return Response({
+        'keywords': list(keywords)
+    }, status=200)
