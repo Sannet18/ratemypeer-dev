@@ -29,7 +29,7 @@ DEBUG = env.bool('DEBUG', default=False)
 
 
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ["127.0.0.1", "localhost", "100.74.0.42"]
 
 
 # Application definition
@@ -48,7 +48,12 @@ INSTALLED_APPS = [
     'reviews',
     'moderation',
     'notifications',
+    'corsheaders',
 ]
+
+CORS_ALLOWED_ORIGINS = [ 
+                        "http://localhost:5173",
+                        "http://127.0.0.1:5173",]
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
@@ -69,6 +74,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'corsheaders.middleware.CorsMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
