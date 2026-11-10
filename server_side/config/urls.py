@@ -22,4 +22,5 @@ urlpatterns = [
     
     path("api/", include("reviews.urls")),
     path("api/", include("accounts.urls")),
+    path("api/", include("moderation.urls")),
 ]

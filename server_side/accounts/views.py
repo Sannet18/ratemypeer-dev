@@ -14,9 +14,9 @@ import hashlib
 import secrets
 from datetime import timedelta
 from django.conf import settings
-from django.core.mail import send_mail
+from .email_service import send_email
 
-# gpt thiis first batch from AI
+
 
 def ban_user(user):
     with transaction.atomic():
@@ -24,7 +24,9 @@ def ban_user(user):
         user.save(update_fields=['status'])
 
         Token.objects.filter(user=user).delete()
-        # if we decide to implement this, The frontend needs to handle a 401 response by clearing its stored authentication information and redirecting the user to login.
+        # if we decide to implement this, The frontend needs to handle a 401 response by clearing its stored authentication information and redirecting the user 
+        # to login.
+ 
         
 def digest(raw):
     return hashlib.sha256(raw.encode()).hexdigest()
@@ -34,20 +36,33 @@ def send_verification(user):
     code = f'{secrets.randbelow(1000000):06d}'
     EmailVerification.objects.filter(user=user, used_at__isnull=True).update(used_at=timezone.now())
     EmailVerification.objects.create(user=user, code_hash=digest(code), expires_at=timezone.now() + timedelta(minutes=15), attempts=0, created_at=timezone.now())
-    send_mail('Verify your Rate My Peer email', f'Your verification code is {code}. It expires in 15 minutes.', settings.DEFAULT_FROM_EMAIL, [user.email])
-
+    send_email(
+        to_email=user.email,
+        subject="Verify your Rate My Peer email",
+        body=f"Your verification code is {code}. It expires in 15 minutes."
+    )
 
 def send_recovery(user):
     token = secrets.token_urlsafe(32)
     PasswordReset.objects.create(user=user, token_hash=digest(token), expires_at=timezone.now() + timedelta(hours=1), created_at=timezone.now())
-    send_mail('Rate My Peer password recovery', f'Username: {user.username}\nReset token: {token}', settings.DEFAULT_FROM_EMAIL, [user.email])
+    send_email(
+        to_email=user.email,
+        subject="Rate My Peer password recovery",
+        body=f"Username: {user.username}\nReset token: {token}"
+    )
 
 
 def send_change_notice(user):
     token = secrets.token_urlsafe(32)
     PasswordChangeNotice.objects.create(user=user, token_hash=digest(token), expires_at=timezone.now() + timedelta(days=2), created_at=timezone.now())
-    send_mail('Your Rate My Peer password was changed', f'If you did not make this change, use the deny action with this token: {token}', settings.DEFAULT_FROM_EMAIL, [user.email])
-
+    send_email(
+        to_email=user.email,
+        subject="Your Rate My Peer password was changed",
+        body=(
+            "If you did not make this change, "
+            f"use the deny action with this token: {token}"
+        )
+)
 
 def public_user(user, include_status=True):
     data = {'id': str(user.id), 'firstName': user.first_name, 'lastName': user.last_name, 'username': user.username, 'email': user.email, 'emailVerified': user.email_verified_at is not None, 'profilePhotoUrl': user.profile_photo_url}
@@ -160,9 +175,24 @@ def login_user(request):
             status=401
         )
 
-    if user.status != "active" or user.email_verified_at is None:
+        # Reject banned accounts
+    if user.status == "banned":
         return Response(
-            {"detail": "Account banned or email not verified."},
+            {"detail": "Your account has been banned."},
+            status=403
+        )
+
+    # Reject accounts that have not verified their email
+    if user.email_verified_at is None:
+        return Response(
+            {"detail": "Email not verified."},
+            status=403
+        )
+
+    # Reject any other inactive account statuses
+    if user.status != "active":
+        return Response(
+            {"detail": "This account is not active."},
             status=403
         )
 

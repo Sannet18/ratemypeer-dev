@@ -1,3 +1,4 @@
 from django.db import models
 
-# Create your models here.
+# Moderation uses the existing Report and ReportAppeal models
+# defined in reviews/models.py.
