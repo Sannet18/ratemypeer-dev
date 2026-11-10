@@ -9,11 +9,12 @@ from rest_framework.response import Response
 from reviews.models import Report, ReportAppeal, Review
 
 from django.contrib.auth import get_user_model
+from rest_framework.authtoken.models import Token
 
 User = get_user_model()
 
 
-
+# when a report is confirmed, confirmed violations increase for the reported account
 def get_confirmed_violations(user_id):
 
     # Count distinct reviews with confirmed reports
@@ -598,6 +599,8 @@ def ban_user(request, user_id):
         user.save(
             update_fields=["status", "ban_reason"]
         )
+        
+        Token.objects.filter(user=user).delete()
 
     return Response(
         {
