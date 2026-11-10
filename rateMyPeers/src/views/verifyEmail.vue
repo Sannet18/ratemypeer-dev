@@ -9,6 +9,7 @@ const router = useRouter();
 const route = useRoute();
 const store = useStore();
 const formData = reactive({
+    email: "",
     code: "",
 })
 
@@ -22,7 +23,7 @@ const handleVerify = async () => {
         const success = await store.verifyEmail({...formData})
         if (success) {
             store.showSuccess("email successfully verified!")
-            router.push('/login')
+            router.push('/signin')
         }
     }
 }
@@ -41,6 +42,8 @@ const handleVerify = async () => {
     <h1 class="text-2xl">Please Verify Your Email</h1><br>
     <form>
 
+        <label for="email">Your Email Address: </label><br>
+        <input v-model="formData.email" class="bg-white rounded-xl h-15 w-80 mt-2 px-4 py-2"><br>
         <label for="code">Check Your Email and Enter the Code: </label><br>
         <input v-model="formData.code" class="bg-white rounded-xl h-15 w-80 mt-2 px-4 py-2" maxLength="6"><br><br>
 

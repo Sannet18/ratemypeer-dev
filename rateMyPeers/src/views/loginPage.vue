@@ -11,6 +11,7 @@ const store = useStore();
 const showPass = ref(false);
 const formData = reactive({
     username: "",
+    email: "",
     password: "",
 })
 
@@ -22,7 +23,7 @@ const userExists = ref(true)
 
 const handleLogin = async () => {
     if (isFormFilled.value) {
-        const success = await store.signIn(formData.username, formData.password)
+        const success = await store.signIn({...formData})
         if (success) {
             store.showSuccess()
             userExists.value = true;
@@ -37,9 +38,9 @@ const handleLogin = async () => {
 
 <template>
 
-<div class="flex justify-center h-140">
+<div class="flex justify-center h-155">
 
-<div class="h-100 w-100 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex justify-center items-center">
+<div class="h-130 w-100 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex justify-center items-center">
 
     <div class="flex-row">
 
@@ -48,6 +49,9 @@ const handleLogin = async () => {
 
         <label for="username">Username</label><br>
         <input v-model="formData.username" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="User123"><br><br>
+
+        <label for="email">Email</label><br>
+        <input v-model="formData.email" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="jdoe@eagles.bridgewater.edu"><br><br>
 
         <label for="password">Password</label>
         <label class="switch ml-2">
@@ -58,7 +62,6 @@ const handleLogin = async () => {
 
         <span v-if="!userExists" class="text-red-700 text-xs">*Username or Password is Incorrect*</span><br>
         <button @click.prevent="handleLogin" :disabled="!isFormFilled" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Log In</button>
-        <RouterLink to="/home">Test Home</RouterLink> <!--remove after testing-->
     </form>
 
     </div> 

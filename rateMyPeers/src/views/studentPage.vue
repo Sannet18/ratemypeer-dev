@@ -15,8 +15,6 @@ const store = useStore();
         <img src="/circle.png" class="h-30 mb-7">
         <h1 class="text-4xl mb-5">Student Name</h1>
         <p class="text-lg">Student Username</p> <!--if not empty-->
-        <p class="text-lg">Student Year</p> <!--if not empty-->
-        <p class="text-lg">Student Major</p> <!--if not empty-->
 
 
 

@@ -6,12 +6,11 @@ import { useStore } from '../stores/store.js'
 const store = useStore();
 
 const formData = reactive({
-    username: "Username",
-    firstName: "First",
-    lastName: "Last",
-    pfp: "",
-    year: "Year",
-    major: "Major",
+    username: "",
+    firstName: "",
+    lastName: "",
+    email: "",
+    currPass: ""
 })
 
 
@@ -67,11 +66,11 @@ function toggleReviewsVisible() {
 
         <!--editable-->
         <img src="/circle.png" class="h-30 mb-7">
-        <h1 class="text-4xl mb-5"><input type="text" class="w-60" v-model="formData.firstName"> <br>
-        <input type="text" class="w-60" v-model="formData.lastName"></h1>
-        <p class="text-lg"><input type="text" v-model="formData.username"></p>
-        <p class="text-lg"><input type="text" v-model="formData.year"></p>
-        <p class="text-lg"><input type="text" v-model="formData.major"></p>
+        <h1 class="text-4xl mb-5"><input type="text" class="w-60" v-model="formData.firstName" value={{ store.currUser.value.firstName }}> <br>
+        <input type="text" class="w-60" v-model="formData.lastName" value={{ store.currUser.value.lastName }}></h1>
+        <p class="text-lg"><input type="text" v-model="formData.username" value={{ store.currUser.value.username }}></p>
+        <p class="text-lg"><input type="text" v-model="formData.email" value={{ store.currUser.value.email }}></p>
+        <p class="text-lg"><input type="password" v-model="formData.currPass" value={{ store.currUser.value.password }}></p>
 
         <button class="text-xl bg-red-400 rounded-xl px-3 py-1 hover:text-white mt-5" @click.prevent="handleModify" :disabled="!isFormValid">Update Changes</button>
 

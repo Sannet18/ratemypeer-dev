@@ -2,10 +2,15 @@
 
 import { useRoute, useRouter } from 'vue-router';
 import { useStore } from './stores/store.js'
+import {ref, reactive, computed} from 'vue'
 
 const store = useStore();
 const route = useRoute();
 const router = useRouter();
+
+const formData = reactive({
+  search: ""
+})
 
 </script>
 
@@ -24,15 +29,15 @@ const router = useRouter();
   </div>
 
   <div>
-    <input type="search" placeholder="Jane Doe" class="text-black rounded-xl w-150 px-5 py-1 bg-white">
+    <input v-model="formData.search" type="search" placeholder="Jane Doe" class="text-black rounded-xl w-150 px-5 py-1 bg-white">
   </div>
 
   <div class="links-right">
     <RouterLink v-if="['/', '/signup', '/verify'].includes(route.path)" class="text-black text-lg px-2 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:text-white" to="/signin">Log In</RouterLink>
     <RouterLink v-if="['/', '/signin'].includes(route.path)" class="bg-[#470c0c] text-white text-md px-3 py-2 align-center rounded-xl mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/signup">Sign Up</RouterLink>
     <RouterLink v-if="['/home', '/student', '/account', '/review', '/report'].includes(route.path)" class="bg-[#7d1920] text-white text-md px-3 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/home">Home</RouterLink>
-    <RouterLink v-if="['/home', '/student', '/account', '/review', '/report'].includes(route.path)" class="bg-[#7d1920] text-white text-md px-3 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/account">View Account</RouterLink> <!--change to profile picture-->
-    <RouterLink v-if="['/home', '/student', '/account', '/review', '/report'].includes(route.path)" class="bg-[#7d1920] text-white text-md px-3 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/">Logout</RouterLink>
+    <RouterLink v-if="['/home', '/student', '/account', '/review', '/report'].includes(route.path)" class="bg-[#7d1920] text-white text-md px-3 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/account" @click="store.getProfile()">View Account</RouterLink>
+    <RouterLink v-if="['/home', '/student', '/account', '/review', '/report'].includes(route.path)" class="bg-[#7d1920] text-white text-md px-3 py-2 align-center rounded-lg mr-5 mt-10 mb-10 hover:bg-[#9e2028]" to="/" @click="store.signOut()">Logout</RouterLink>
   </div>
 
 </nav>

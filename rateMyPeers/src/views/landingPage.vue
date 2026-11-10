@@ -9,7 +9,7 @@ const store = useStore();
 
 <div class="h-full w-full">
 
-    <div class="h-150 w-full grid grid-cols-4 grid-rows-2">
+    <div class="h-155 w-full grid grid-cols-4 grid-rows-2">
 
         <!--
         <div class="col-span-3 row-span-2">

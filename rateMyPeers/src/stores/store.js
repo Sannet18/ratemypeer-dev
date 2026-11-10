@@ -21,6 +21,11 @@ export const useStore = defineStore("store", () => {
     }
   }
 
+  const getAuth = () => ({
+    'Content-Type': 'application/json',
+    'Authorization': `Bearer ${authToken.value}`
+  })
+
   const authToken = ref(localStorage.getItem('authToken') || null)
   const targetUser = ref(null)
 
@@ -55,8 +60,9 @@ export const useStore = defineStore("store", () => {
     errorState.value = ''
     successMsg.value = ''
         
-    const host = '' /*fill this line*/
-    const url = host + '/signup'
+    const host = 'http://100.74.0.42:8000/api'
+    /*const host = 'http://localhost:4500'*/
+    const url = host + '/user'
 
     const options = {
       method: 'POST',
@@ -77,6 +83,7 @@ export const useStore = defineStore("store", () => {
         console.log(result)
 
         if (response.status === 400) {
+          console.log(result)
           let errMessage = 'Validation Error'
           if (result.errors) {
             errMessage += ' ' + Object.values(result.errors).map(err => err.message).join(' ')
@@ -101,31 +108,31 @@ export const useStore = defineStore("store", () => {
   }
 
 
-  async function signIn(username, password) {
+  async function signIn(user) {
 
     errorState.value = ''
     successMsg.value = ''
 
-    const host = '' /*fill this in*/
-    const url = host + '/signin'
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + '/user/login'
 
     const options = {
       method: 'POST',
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({ username, password }),
+      body: JSON.stringify(user),
     }
 
-    console.log(`POST /signin for: ${username}`)
+    console.log(`POST /user/login for: `, user)
 
     try {
       const response = await fetch(url, options)
       console.log(`Response status: ${response.status}`)
 
-       if (!response.ok) {
+      if (!response.ok) {
         if (response.status === 401 || response.status === 400) {
-          errorState.value = 'Invalid username or password'
+          errorState.value = 'Invalid email address or password'
         } else {
           errorState.value = 'Server error'
         }
@@ -149,12 +156,54 @@ export const useStore = defineStore("store", () => {
       }
     }
 
-  function generateEmailCode() {
 
-  }
+ async function verifyEmail(code) {
+    errorState.value = ''
+    successMsg.value = ''
+        
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + '/verify-email'
 
-  function verifyEmail(code) {
+    const options = {
+      method: 'POST',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(code),
+    }
 
+    console.log(`POST /verify-email with body`, code)
+
+    try {
+      const response = await fetch(url, options)
+      console.log(`Response status: ${response.status}`)
+
+      if (!response.ok) {
+        const result = await response.json()
+        console.log(result)
+
+        if (response.status === 400) {
+          let errMessage = 'Validation Error'
+          if (result.errors) {
+            errMessage += ' ' + Object.values(result.errors).map(err => err.message).join(' ')
+          }
+          errorState.value = errMessage;
+        } else if (response.status === 409) {
+          errorState.value = ''
+        } else {
+          errorState.value = 'Server Error'
+        }
+        return false
+      }
+
+      successMsg.value = "Account Created Successfully!"
+      setTimeout(() => { successMsg.value = '' }, 5000)
+      return true
+
+    } catch (error) {
+      console.log(error)
+      return false
+    }
   }
     
 
@@ -165,29 +214,21 @@ export const useStore = defineStore("store", () => {
   }
 
 
-  const getAuth = () => ({
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${authToken.value}`
-  })
-
-
   async function modifyAcc(user) {
 
     errorState.value = ''
     successMsg.value = ''
         
-    const host = '' /*fill this line*/
-    const url = host + '/account'
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + '/user'
 
     const options = {
-      method: 'POST',
-      headers: {
-        "Content-Type": "application/json"
-      },
+      method: 'PATCH',
+      headers: getAuth(),
       body: JSON.stringify(user),
     }
 
-    console.log(`POST /user with body`, user)
+    console.log(`PATCH /user with body`, user)
 
     try {
       const response = await fetch(url, options)
@@ -227,8 +268,8 @@ export const useStore = defineStore("store", () => {
     errorState.value = ''
     successMsg.value = ''
 
-    const host = '' /*fill this line*/
-    const url = `${host}/users?limit=10&search=${encodeURIComponent(username)}`
+    const host = 'http://100.74.0.42:8000/api'
+    const url = `${host}/users?limit=10&skip=10&search=""&sortBy=field.asc}`
 
     try {
       const response = await fetch(url, { 
@@ -254,8 +295,8 @@ export const useStore = defineStore("store", () => {
 
   async function getProfile() {
   
-    const host = '' /*fill this line*/
-    const url = host + '/account'
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + '/user'
 
     try {
       const response = await fetch(url, {
@@ -278,10 +319,11 @@ export const useStore = defineStore("store", () => {
 
   async function getReviews() {
 
-    const host = ''
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + "/reviews?limit=10&skip=10&revieweeId=#&sortBy=field:asc"
 
     try {
-      const response = await fetch(`${host}/user`, {
+      const response = await fetch(url, {
         method: 'GET',
         headers: getAuth(),
       })
@@ -294,39 +336,85 @@ export const useStore = defineStore("store", () => {
 
 
   async function sendReview(review) {
+    const host = 'http://100.74.0.42:8000/api'
+    const url = "/review"
 
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: getAuth(),
+      })
+      if (response.ok) {
+        alert("Review sent!")
+      } else {
+        alert("Could not send review")
+      }
+    } catch (e) {
+        console.error("Review Error:", e)
+    }
   }
-
 
   async function getReports() {
 
-    const host = ''
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + "/reports?status=pending&type=review|account&limit=10&skip=10"
 
     try {
-      const response = await fetch(`${host}/user`, {
+      const response = await fetch(url, {
         method: 'GET',
         headers: getAuth(),
       })
       const data = await response.json()
-      reports.value = data.reports || []
+      allReports.value = data.reports || []
     } catch (e) {
       console.error("Failed to fetch reports", e)
     }
   }
 
 
-  async function getInReports() {
+  async function denyReport() {
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + "/reports/:report_id/deny"
 
+     try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: getAuth(),
+      })
+    } catch (e) {}
   }
 
 
-  async function getOutReports() {
+  async function confReport() {
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + "/reports/:report_id/confirm"
 
+     try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: getAuth(),
+      })
+    } catch (e) {}
   }
 
 
   async function sendReport(report) {
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + "/review/:review_id/reports"
 
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: getAuth(),
+      })
+      if (response.ok) {
+        alert("Report sent!")
+      } else {
+        alert("Could not send report")
+      }
+    } catch (e) {
+        console.error("Report Error:", e)
+    }
   }
 
 
@@ -345,8 +433,8 @@ export const useStore = defineStore("store", () => {
 
   return { currUser, capitalUser, targetUser, errorState, successMsg, isAuth, profileData, 
     showProfile, outReports, inReports, userReviews, allReports, notifMsg, msgIsVisible, 
-    getProfile, signIn, createAcc, modifyAcc, generateEmailCode, verifyEmail, signOut, 
-    findUser, getReviews, sendReview, getReports, getInReports, getOutReports, sendReport,
+    getAuth, getProfile, signIn, createAcc, modifyAcc, verifyEmail, signOut, 
+    findUser, getReviews, sendReview, getReports, denyReport, confReport, sendReport,
     showSuccess 
   }
 

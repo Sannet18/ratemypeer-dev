@@ -11,9 +11,11 @@ const showPass = ref(false);
 const formData = reactive({
     username: "",
     password: "",
+    confirmPassword: "",
     email: "",
     firstName: "",
     lastName: "",
+    termsAccepted: false,
 })
 
 const userVals = [
@@ -28,25 +30,35 @@ const passVals = [
   { id: 6, text: 'Must have 1 special character', check: () => /[!#$%&*?:@/]/.test(formData.password) }
 ]
 
+const confPassVals = [
+  { id: 7, text: 'Must match Password', check: () => formData.confirmPassword === formData.password && formData.confirmPassword.length > 0 },
+]
+
 const firstNameVal = [
-  { id: 7, text: 'Cannot be empty', check: () => formData.firstName.length >= 1 },
+  { id: 8, text: 'Cannot be empty', check: () => formData.firstName.length >= 1 },
 ]
 
 const lastNameVal = [
-  { id: 8, text: 'Cannot be empty', check: () => formData.lastName.length >= 1 },
+  { id: 9, text: 'Cannot be empty', check: () => formData.lastName.length >= 1 },
 ]
 
 const emailVal = [
-  { id: 9, text: 'Must be a valid Bridgewater College email address', check: () => /@eagles.bridgewater.edu/.test(formData.email) },
+  { id: 10, text: 'Must be a valid Bridgewater College email address', check: () => /@eagles.bridgewater.edu/.test(formData.email) },
+]
+
+const acceptVal = [
+  { id: 11, text: 'Must Accept Terms and Conditions', check: () => formData.termsAccepted === true },
 ]
 
 const userValsShown = computed(() => userVals.filter(r=>!r.check()))
 const passValsShown = computed(() => passVals.filter(r=>!r.check()))
+const confPassValsShown = computed(() => confPassVals.filter(r=>!r.check()))
 const firstValsShown = computed(() => firstNameVal.filter(r=>!r.check()))
 const lastValsShown = computed(() => lastNameVal.filter(r=>!r.check()))
 const emailValsShown = computed(() => emailVal.filter(r=>!r.check()))
+const acceptValsShown = computed(() => acceptVal.filter(r=>!r.check()))
 
-const isFormValid = computed(() => userValsShown.value.length === 0 && passValsShown.value.length === 0 && firstValsShown.value.length === 0 && lastValsShown.value.length === 0 && emailValsShown.value.length === 0 )
+const isFormValid = computed(() => userValsShown.value.length === 0 && passValsShown.value.length === 0 && confPassValsShown.value.length === 0 && firstValsShown.value.length === 0 && lastValsShown.value.length === 0 && emailValsShown.value.length === 0 && acceptValsShown.value.length === 0)
 
 const userExists = ref(false)
 
@@ -56,6 +68,7 @@ const handleCreate = async () => {
     if (success) {
       store.showSuccess()
       router.push('/verify')
+      console.log("created account")
       userExists.value = false;
     } else {
       userExists.value = true;
@@ -72,34 +85,43 @@ const handleCreate = async () => {
 
 <div class="flex justify-center items-center">
 
-<div class="h-165 w-100 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex justify-center items-center">
+<div class="h-200 w-150 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex items-center">
 
     <div class="flex-row">
 
     <h1 class="text-2xl">Please Enter Your Creditionals</h1><br>
-    <form>
+    <form @submit.prevent="handleCreate">
 
         <label for="username">Username</label><br>
-        <input v-model="formData.username" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="User123"><br><br>
+        <input v-model="formData.username" class="bg-white rounded-xl h-8 w-100 mt-2 px-4 py-2" placeholder="User123"><br><br>
 
         <label for="password">Password</label>
         <label class="switch ml-2">
             <input type="checkbox" v-model="showPass">
             <span class="slider"></span>
         </label><br>
-        <input :type="showPass ? 'text' : 'password'" v-model="formData.password" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="*************"><br><br>
+        <input :type="showPass ? 'text' : 'password'" v-model="formData.password" class="bg-white rounded-xl h-8 w-100 mt-2 px-4 py-2" placeholder="*************"><br><br>
+
+        <label for="confirmPassword">Confirm Password</label>
+        <label class="switch ml-2">
+            <input type="checkbox" v-model="showPass">
+            <span class="slider"></span>
+        </label><br>
+        <input :type="showPass ? 'text' : 'password'" v-model="formData.confirmPassword" class="bg-white rounded-xl h-8 w-100 mt-2 px-4 py-2" placeholder="*************"><br><br>
 
         <label for="email">Email Address</label><br>
-        <input v-model="formData.email" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="jdoe@eagles.bridgewater.edu"><br><br>
+        <input v-model="formData.email" class="bg-white rounded-xl h-8 w-100 mt-2 px-4 py-2" placeholder="jdoe@eagles.bridgewater.edu"><br><br>
         
         <label for="firstName">First Name</label><br>
-        <input v-model="formData.firstName" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="John"><br><br>
+        <input v-model="formData.firstName" class="bg-white rounded-xl h-8 w-100 mt-2 px-4 py-2" placeholder="John"><br><br>
         
         <label for="lastName">Last Name</label><br>
-        <input v-model="formData.lastName" class="bg-white rounded-xl h-8 w-60 mt-2 px-4 py-2" placeholder="Doe"><br><br>
+        <input v-model="formData.lastName" class="bg-white rounded-xl h-8 w-100 mt-2 px-4 py-2" placeholder="Doe"><br><br>
+
+        <label for="lastName">Accept Terms of Service and Privacy Policy</label><br>
+        <input v-model="formData.termsAccepted" type="checkbox" class=""><br><br>
         
-        <button @click.prevent="handleCreate" :disabled="!isFormValid" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Create Account</button>
-        <RouterLink to="/verify">Test Verify</RouterLink> <!--remove after testing-->
+        <button type="submit" :disabled="!isFormValid" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Create Account</button>
  
     </form>
 
@@ -127,6 +149,10 @@ const handleCreate = async () => {
     </ul><br>
 
     <ul>
+        <li v-for="showing in confPassValsShown" :key="showing.id">{{ showing.text }}</li>
+    </ul><br>
+
+    <ul>
         <li v-for="showing in emailValsShown" :key="showing.id">{{ showing.text }}</li>
     </ul><br>
 
@@ -136,6 +162,10 @@ const handleCreate = async () => {
 
     <ul>
         <li v-for="showing in lastValsShown" :key="showing.id">{{ showing.text }}</li>
+    </ul><br>
+
+    <ul>
+        <li v-for="showing in acceptValsShown" :key="showing.id">{{ showing.text }}</li>
     </ul><br>
 
 </div>

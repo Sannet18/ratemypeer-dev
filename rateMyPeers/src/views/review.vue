@@ -19,20 +19,15 @@ const store = useStore();
         </div>
 
         <div class="flex gap-5 mb-5">
-            <p class="bg-red-400 rounded-xl px-3 py-1">keyword 1</p>
-            <p class="bg-red-300 rounded-xl px-3 py-1">keyword 2</p>
-            <p class="bg-red-500 rounded-xl px-3 py-1">keyword 3</p>
+            <p class="bg-red-400 rounded-xl px-3 py-1">{{ keyword1 }}1</p>
+            <p class="bg-red-300 rounded-xl px-3 py-1">{{ keyword2 }}2</p>
+            <p class="bg-red-500 rounded-xl px-3 py-1">{{ keyword3 }}3</p>
         </div>
 
-        <p class="text-xl mb-5">Overall Rating: ★</p> <!--v-for for each star-->
-        
-        <div class="flex gap-10 mb-5">
-            <p>Rating 1: ★</p>
-            <p>Rating 2: ★</p>
-            <p>Rating 3: ★</p>
-        </div>
+        <p class="text-xl mb-5">Overall Rating: {{ stars }}</p>
+        <!--<v-for star in stars>★</v-for> -->
 
-        <p class="text-xl">Review...</p>
+        <p class="text-xl">Review: {{ review }}</p>
 
     </div> 
 
