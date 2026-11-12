@@ -10,6 +10,9 @@ from reviews.models import Report, ReportAppeal, Review
 
 from django.contrib.auth import get_user_model
 from rest_framework.authtoken.models import Token
+from notifications.services import create_notification, notify_moderators
+
+
 
 User = get_user_model()
 
@@ -315,6 +318,31 @@ def confirm_report(request, report_id):
                 "resolved_at"
             ]
         )
+        
+        # Notify the person who submitted the report
+        create_notification(
+            user_id=report.reporter_id,
+            notification_type="report_confirmed",
+            message=f"Your report #{report.id} has been confirmed.",
+            report_id=report.id
+        )
+
+        # Notify the user whose review or account was reported
+        if report.review_id is not None:
+            affected_user_id = Review.objects.filter(
+                id=report.review_id
+            ).values_list("reviewer_id", flat=True).first()
+        else:
+            affected_user_id = report.reported_user_id
+
+        # Avoid sending the same user two notifications for one decision
+        if affected_user_id is not None and affected_user_id != report.reporter_id:
+            create_notification(
+                user_id=affected_user_id,
+                notification_type="report_confirmed",
+                message=f"Report #{report.id} against your review or account was confirmed.",
+                report_id=report.id
+            )
 
         # Check whether an appeal has already been used
         appeal_used = ReportAppeal.objects.filter(
@@ -323,7 +351,7 @@ def confirm_report(request, report_id):
 
     # Return the confirmed report
     is_review = report.review_id is not None
-
+    
     return Response(
         {
             "id": str(report.id),
@@ -415,6 +443,14 @@ def deny_report(request, report_id):
                 "resolved_at"
             ]
         )
+        create_notification(
+        user_id=report.reporter_id,
+        notification_type="report_denied",
+        message=f"Your report #{report.id} was denied.",
+        report_id=report.id
+        )
+        
+        
 
         # Check whether the report has an appeal
         appeal_used = ReportAppeal.objects.filter(
@@ -523,6 +559,13 @@ def appeal_report(request, report_id):
             message=message
         )
 
+        # Notify active moderators about the new appeal
+        notify_moderators(
+            notification_type="appeal_submitted",
+            message=f"A new appeal for report #{report.id} requires review.",
+            report_id=report.id
+        )
+
     return Response(
         {
             "id": str(appeal.id),
@@ -600,6 +643,12 @@ def ban_user(request, user_id):
             update_fields=["status", "ban_reason"]
         )
         
+        create_notification(
+            user_id=user.id,
+            notification_type="user_banned",
+            message=f"Your account has been banned. Reason: {reason}"
+        )
+        
         Token.objects.filter(user=user).delete()
 
     return Response(
@@ -650,6 +699,12 @@ def unban_user(request, user_id):
 
         user.save(
             update_fields=["status", "ban_reason"]
+        )
+        
+        create_notification(
+            user_id=user.id,
+            notification_type="user_unbanned",
+            message="Your account has been unbanned. You can now log in again."
         )
 
     return Response(

@@ -7,6 +7,7 @@ from accounts.models import User
 from .models import Review, ReviewVersion, Report, ReportAppeal
 from .serializers import ReviewInputSerializer
 from .models import AllowedKeyword
+from notifications.services import notify_moderators
 
 
 def review_json(review, user):
@@ -164,10 +165,26 @@ def report_review(request, review_id):
     if Report.objects.filter(reporter=request.user, review=review).exists():
         return Response({'detail': 'Already reported by you.'}, status=409)
     try:
-        report = Report.objects.create(reporter=request.user, review=review, reason=reason.strip(), status='pending', created_at=timezone.now())
-        
+        with transaction.atomic():
+            report = Report.objects.create(
+                reporter=request.user,
+                review=review,
+                reason=reason.strip(),
+                status="pending",
+                created_at=timezone.now()
+            )
+
+            notify_moderators(
+                notification_type="report_submitted",
+                message=f"A new review report #{report.id} requires moderation.",
+                report_id=report.id
+            )
+
     except IntegrityError:
-        return Response({'detail': 'Already reported by you.'}, status=409)
+        return Response(
+            {"detail": "Already reported by you."},
+            status=409
+        )
     
     return Response(report_json(report), status=201)
 
@@ -191,10 +208,26 @@ def report_user(request, user_id):
     if Report.objects.filter(reporter=request.user, reported_user=user).exists():
         return Response({'detail': 'Already reported by you.'}, status=409)
     try:
-        report = Report.objects.create(reporter=request.user, reported_user=user, reason=reason.strip(), status='pending', created_at=timezone.now())
-        
+        with transaction.atomic():
+            report = Report.objects.create(
+                reporter=request.user,
+                reported_user=user,
+                reason=reason.strip(),
+                status="pending",
+                created_at=timezone.now()
+            )
+
+            notify_moderators(
+                notification_type="report_submitted",
+                message=f"A new account report #{report.id} requires moderation.",
+                report_id=report.id
+            )
+
     except IntegrityError:
-        return Response({'detail': 'Already reported by you.'}, status=409)
+        return Response(
+            {"detail": "Already reported by you."},
+            status=409
+        )
     
     return Response(report_json(report), status=201)
 
