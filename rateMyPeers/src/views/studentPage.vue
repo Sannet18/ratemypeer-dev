@@ -2,7 +2,7 @@
 
 import { onMounted, watch} from 'vue'
 import { useStore } from '../stores/store.js'
-import Review from '../review.vue'
+import Review from '../views/review.vue'
 
 const store = useStore();
 
