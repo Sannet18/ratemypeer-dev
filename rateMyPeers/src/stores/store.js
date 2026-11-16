@@ -27,7 +27,6 @@ export const useStore = defineStore("store", () => {
   })
 
   const authToken = ref(localStorage.getItem('authToken') || null)
-  const targetUser = ref(null)
 
   const errorState = ref('')
   const successMsg = ref('')
@@ -44,12 +43,6 @@ export const useStore = defineStore("store", () => {
 
   const selectedStudent = ref(null)
   const searchResults = ref([])
-
-  const capitalUser = computed(() => {
-    if (!currUser.value) return ''
-    const name = currUser.value.username
-    return name.charAt(0).toUpperCase() + name.slice(1)
-  })
 
   const isAuth = computed(() => {
     return !!currUser.value.username
@@ -510,11 +503,10 @@ export const useStore = defineStore("store", () => {
 
 
 
-  return { currUser, capitalUser, targetUser, errorState, successMsg, isAuth, 
-    outReports, inReports, userReviews, allReports, notifMsg, msgIsVisible, selectedStudent, 
-    searchResults, getAuth, getProfile, setPfp, signIn, createAcc, modifyAcc, verifyEmail, signOut, 
-    findUser, getProfile, getReviews, sendReview, getReports, denyReport, confReport, sendReport,
-    showSuccess 
+  return { currUser, errorState, successMsg, isAuth, outReports, inReports, userReviews, allReports, 
+    notifMsg, msgIsVisible, selectedStudent, searchResults, getAuth, getProfile, setPfp, signIn, 
+    createAcc, modifyAcc, verifyEmail, signOut, findUser, getProfile, getReviews, sendReview, getReports, 
+    denyReport, confReport, sendReport, showSuccess 
   }
 
 
