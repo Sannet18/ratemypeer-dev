@@ -8,7 +8,7 @@ export const useStore = defineStore("store", () => {
   const savedUser = localStorage.getItem('user');
 
   const currUser = ref({
-    _id: null,
+    id: null,
     username: null
   })
 
@@ -44,6 +44,9 @@ export const useStore = defineStore("store", () => {
 
   const notifMsg = ref("")
   const msgIsVisible = ref(false)
+
+  const selectedStudent = ref(null)
+  const searchResults = ref([])
 
   const capitalUser = computed(() => {
     if (!currUser.value) return ''
@@ -262,38 +265,40 @@ export const useStore = defineStore("store", () => {
     }
   }
 
+  async function findUser(search) {
 
-  async function findUser(username) {
+    if (!search.trim()) {
+      searchResults.value = []
+      return
+    }
 
     errorState.value = ''
     successMsg.value = ''
 
     const host = 'http://100.74.0.42:8000/api'
-    const url = `${host}/users?limit=10&skip=10&search=""&sortBy=field.asc}`
+    const url = `${host}/users?limit=10&skip=0&search=${encodeURIComponent(search)}&sortBy=firstName:asc`
+
+    const options = {
+      method: 'GET',
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(username),
+    }
 
     try {
-      const response = await fetch(url, { 
-          headers: getAuth() 
-      })
-      const data = await response.json()
+      const response = await fetch(url, options)
+      const userArray = await response.json()
 
-      const userArray = data.users || []
+      searchResults.value = userArray.filter(u => u.firstName.toLowerCase().startsWith(search.trim().toLowerCase()))
     
-      const found = userArray.find(u => u.username.toLowerCase() === username.toLowerCase())
-
-      if (found) {
-        return found._id
-      } else {
-        errorState.value = 'User not found'
-        return null;
-      }
     } catch (error) {
       console.error("SEARCH CRASHED:", error)
-      return null
+      searchResults.value = []
     }
   }
 
-  async function getProfile() {
+    async function getProfile() {
   
     const host = 'http://100.74.0.42:8000/api'
     const url = host + '/user'
@@ -316,19 +321,22 @@ export const useStore = defineStore("store", () => {
     }
   }  
   
-
-  async function getReviews() {
+  async function getReviews(revieweeId) {
+    if (!revieweeId) return
 
     const host = 'http://100.74.0.42:8000/api'
-    const url = host + "/reviews?limit=10&skip=10&revieweeId=#&sortBy=field:asc"
+    const url = `${host}/reviews?limit=10&skip=0&revieweeId=${revieweeId}&sortBy=createdAt:desc`
 
     try {
       const response = await fetch(url, {
         method: 'GET',
-        headers: getAuth(),
+        headers: {
+          "Content-Type": "application/json"
+        },
       })
       const data = await response.json()
-      userReviews.value = data.userReviews || []
+
+      userReviews.value = Array.isArray(data) ? data : []
     } catch (e) {
       console.error("Failed to fetch reviews", e)
     }
@@ -337,20 +345,32 @@ export const useStore = defineStore("store", () => {
 
   async function sendReview(review) {
     const host = 'http://100.74.0.42:8000/api'
-    const url = "/review"
+    const url = host + "/review"
+
+    const options = {
+      method: 'POST',
+      headers: getAuth(),
+      body: JSON.stringify(review),
+    }
+
+    console.log(`POST /review with body`, review)
 
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: getAuth(),
-      })
+      const response = await fetch(url, options)
+      console.log(`Response status: ${response.status}`)
+
       if (response.ok) {
         alert("Review sent!")
+        return true
       } else {
         alert("Could not send review")
+        const result = await response.json()
+        console.log(result)
+        return false
       }
     } catch (e) {
         console.error("Review Error:", e)
+        return false
     }
   }
 
@@ -398,22 +418,34 @@ export const useStore = defineStore("store", () => {
   }
 
 
-  async function sendReport(report) {
+  async function sendReport(reviewId, report) {
     const host = 'http://100.74.0.42:8000/api'
-    const url = host + "/review/:review_id/reports"
+    const url = `${host}/review/${reviewId}/reports`
+
+    const options = {
+      method: 'POST',
+      headers: getAuth(),
+      body: JSON.stringify(report),
+    }
+
+    console.log(`POST /review with body`, report)
 
     try {
-      const response = await fetch(url, {
-        method: 'POST',
-        headers: getAuth(),
-      })
+      const response = await fetch(url, options)
+      console.log(`Response status: ${response.status}`)
+
       if (response.ok) {
         alert("Report sent!")
+        return true
       } else {
         alert("Could not send report")
+        const result = await response.json()
+        console.log(result)
+        return false
       }
     } catch (e) {
-        console.error("Report Error:", e)
+        console.error("Review Error:", e)
+        return false
     }
   }
 
@@ -432,9 +464,9 @@ export const useStore = defineStore("store", () => {
 
 
   return { currUser, capitalUser, targetUser, errorState, successMsg, isAuth, profileData, 
-    showProfile, outReports, inReports, userReviews, allReports, notifMsg, msgIsVisible, 
-    getAuth, getProfile, signIn, createAcc, modifyAcc, verifyEmail, signOut, 
-    findUser, getReviews, sendReview, getReports, denyReport, confReport, sendReport,
+    showProfile, outReports, inReports, userReviews, allReports, notifMsg, msgIsVisible, selectedStudent, 
+    searchResults, getAuth, getProfile, signIn, createAcc, modifyAcc, verifyEmail, signOut, 
+    findUser, getProfile, getReviews, sendReview, getReports, denyReport, confReport, sendReport,
     showSuccess 
   }
 
