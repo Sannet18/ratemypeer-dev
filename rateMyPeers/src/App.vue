@@ -19,11 +19,12 @@ async function handleSearch() {
   showSearch.value = true
 }
 
-function selectStudent(student) {
+async function selectStudent(student) {
   store.selectedStudent = student
   formData.search = ""
   store.searchResults = []
   showSearch.value = false
+  await store.getReviews(student.id)
   router.push("/student")
 }
 
@@ -45,7 +46,7 @@ function selectStudent(student) {
 
   <div>
     <form @submit.prevent="handleSearch">
-      <input v-model="formData.search" @input="handleSearch" @focus="showSearch = true"type="search" placeholder="Jane Doe" class="text-black rounded-xl w-150 px-5 py-1 bg-white">
+      <input v-model="formData.search" @input="handleSearch" @focus="showSearch = true"type="search" placeholder="Jane Doe" class="text-black rounded-xl w-150 px-5 py-1 my-5 bg-white">
     </form>
 
     <ul v-if="showSearch && formData.search.trim() !== ''" class="absolute">
@@ -58,8 +59,8 @@ function selectStudent(student) {
         </div>
       </li>
 
-      <li v-if="store.searchResults.length === 0" class="px-4 py-3 text-xs">No students found.</li>
-      
+      <li v-if="store.searchResults.length === 0" class="px-4 py-3 text-xs text-black">No students found.</li>
+
     </ul>
   </div>
 

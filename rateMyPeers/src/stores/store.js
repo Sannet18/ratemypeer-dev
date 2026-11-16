@@ -32,9 +32,6 @@ export const useStore = defineStore("store", () => {
   const errorState = ref('')
   const successMsg = ref('')
 
-  const profileData = ref(null)
-  const showProfile = ref(false)
-
   const outReports = ref([])
   const inReports = ref([])
 
@@ -235,10 +232,10 @@ export const useStore = defineStore("store", () => {
 
     try {
       const response = await fetch(url, options)
+      const result = await response.json()
       console.log(`Response status: ${response.status}`)
 
       if (!response.ok) {
-        const result = await response.json()
         console.log(result)
 
         if (response.status === 400) {
@@ -247,7 +244,9 @@ export const useStore = defineStore("store", () => {
             errMessage += ' ' + Object.values(result.errors).map(err => err.message).join(' ')
           }
           errorState.value = errMessage;
-        } else if (response.status === 409) {
+        } else if (response.status === 403) {
+          errorState.value = 'Incorrect Password'
+        } else if (response.status === 409 || response.status === 410) {
           errorState.value = 'Cant modify, account already exists'
         } else {
           errorState.value = 'Server Error'
@@ -255,9 +254,11 @@ export const useStore = defineStore("store", () => {
         return false
       }
 
-    successMsg.value = "Account Modified Successfully!"
-    setTimeout(() => { successMsg.value = '' }, 5000)
-    return true
+      currUser.value = result
+    
+      successMsg.value = "Account Modified Successfully!"
+      setTimeout(() => { successMsg.value = '' }, 5000)
+      return true
 
     } catch (error) {
       console.log(error)
@@ -311,15 +312,61 @@ export const useStore = defineStore("store", () => {
 
       if (response.ok) {
         const result = await response.json()
-        profileData.value = result
-        showProfile.value = true
+        currUser.value = result
+        return result
       } else {
         errorState.value = 'Could not fetch profile'
+        return null
       }
     } catch (err) {
       errorState.value = 'Server connection failed'
+      return null
     }
-  }  
+  } 
+  
+  
+  async function setPfp(file) {
+    errorState.value = ''
+    successMsg.value = ''
+
+    const host = 'http://100.74.0.42:8000/api'
+    const url = host + '/profile-photo'
+    
+    const uploadData = new FormData()
+    uploadData.append('photo', file)
+
+    const headers = getAuth()
+    delete headers['Content-Type']
+
+    try {
+      const response = await fetch(url, {
+        method: 'PATCH',
+        headers,
+        body: uploadData,
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        if (response.status === 413) {
+          errorState.value = "Image is too large (max 5 MB)"
+        } else if (response.status === 400) {
+          errorState.value = result.message || 'Invalid file format (use png, jpg, or webp)'
+        } else {
+          errorState.value = 'Failed to upload profile photo'
+        }
+          return false
+      }
+
+      currUser.value = result
+      successMsg.value = "Profile photo updated"
+      setTimeout(() => { successMsg.value = '' }, 5000)
+      return true
+    } catch (err) {
+      return false
+    }
+
+  }
   
   async function getReviews(revieweeId) {
     if (!revieweeId) return
@@ -463,9 +510,9 @@ export const useStore = defineStore("store", () => {
 
 
 
-  return { currUser, capitalUser, targetUser, errorState, successMsg, isAuth, profileData, 
-    showProfile, outReports, inReports, userReviews, allReports, notifMsg, msgIsVisible, selectedStudent, 
-    searchResults, getAuth, getProfile, signIn, createAcc, modifyAcc, verifyEmail, signOut, 
+  return { currUser, capitalUser, targetUser, errorState, successMsg, isAuth, 
+    outReports, inReports, userReviews, allReports, notifMsg, msgIsVisible, selectedStudent, 
+    searchResults, getAuth, getProfile, setPfp, signIn, createAcc, modifyAcc, verifyEmail, signOut, 
     findUser, getProfile, getReviews, sendReview, getReports, denyReport, confReport, sendReport,
     showSuccess 
   }

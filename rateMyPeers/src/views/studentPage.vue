@@ -23,6 +23,8 @@ watch(() => store.selectedStudent?.id, (newId) => {
 
 <template>
 
+    <div class="h-155">
+
     <div v-if="store.selectedStudent">
 
         <img :src="store.selectedStudent.profilePhotoUrl || '/circle..png'" class="h-30 mb-7 rounded-full">
@@ -40,12 +42,10 @@ watch(() => store.selectedStudent?.id, (newId) => {
         <Review v-for="item in store.userReviews" :key="item.id" :review="item"></Review>
 
         <p v-if="store.userReviews.length === 0">No reviews for this student yet.</p>
-        
-        <br>
-        <button class="text-xl rounded-xl bg-red-400 px-3 py-1 hover:text-white">See More</button>
 
     </div>
 
+    </div>
 
 </template>
 
