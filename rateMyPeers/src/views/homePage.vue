@@ -7,8 +7,6 @@ const store = useStore();
 
 <template>
 
-<RouterLink to="/student">Test Student Page</RouterLink><br>
-
     <div class="h-150 w-full grid grid-cols-4 grid-rows-2">
 
         <!--

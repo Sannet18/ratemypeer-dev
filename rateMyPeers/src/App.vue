@@ -49,9 +49,9 @@ async function selectStudent(student) {
       <input v-model="formData.search" @input="handleSearch" @focus="showSearch = true"type="search" placeholder="Jane Doe" class="text-black rounded-xl w-150 px-5 py-1 my-5 bg-white">
     </form>
 
-    <ul v-if="showSearch && formData.search.trim() !== ''" class="absolute">
+    <ul v-if="showSearch && formData.search.trim() !== ''" class="absolute z-10">
 
-      <li v-for="student in store.searchResults" :key="student.id" @click="selectStudent(student)" class="flex items-center gap-3 px-4 py-2 hover:bg-gray-100">
+      <li v-for="student in store.searchResults" :key="student.id" @click="selectStudent(student)" class="flex items-center gap-3 px-4 py-2 bg-red-400 hover:bg-red-300 rounded-md">
         <img :src="student.profilePhotoUrl || '/circle.png'" class="h-8 w-8 rounded-full">
         <div>
           <p class="text-xl">{{ student.firstName }} {{ student.lastName }}</p>

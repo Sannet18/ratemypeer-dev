@@ -277,7 +277,6 @@ export const useStore = defineStore("store", () => {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify(username),
     }
 
     try {

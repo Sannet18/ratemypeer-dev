@@ -49,7 +49,7 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach(async (to, from) => {
+/*router.beforeEach(async (to, from) => {
   const store = useStore()
 
   const hasToken = !!localStorage.getItem('authToken')
@@ -70,6 +70,6 @@ router.beforeEach(async (to, from) => {
   if (to.meta.guest && userAuth) {
     return '/home'
   }
-})
+})*/
 
 export default router

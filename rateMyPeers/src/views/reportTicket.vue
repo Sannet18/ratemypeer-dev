@@ -9,7 +9,7 @@ const router = useRouter();
 const route = useRoute();
 const store = useStore();
 const formData = reactive({
-    message: "",
+    reason: "",
 })
 
 const isFormFilled = computed(() => {
@@ -44,7 +44,7 @@ const handleReport = async () => {
     <form>
 
         <label for="message">Reason for Report:</label><br>
-        <textarea v-model="formData.message" class="bg-white rounded-xl h-40 w-80 mt-2 px-4 py-2" placeholder="This review is..."></textarea><br><br>
+        <textarea v-model="formData.reason" class="bg-white rounded-xl h-40 w-80 mt-2 px-4 py-2" placeholder="This review is..."></textarea><br><br>
 
 
         <button @click.prevent="handleReport" :disabled="!isFormFilled" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Submit Report</button>

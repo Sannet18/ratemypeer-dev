@@ -121,20 +121,18 @@ const handleModify= async () => {
         <!--editable-->
         <div>
             <img :src="preview || store.currUser.profilePhotoUrl || '/circle.png'" class="h-30 mb-7 rounded-full">
-            <input type="file" accept="image/png, image/jpeg, image/webp" @change="handlePfp" class="text-sm">
+            <input type="file" accept="image/png, image/jpeg, image/webp" @change="handlePfp" class="text-sm mb-3"><br>
             <button v-if="selectedPhoto" @click.prevent="uploadPhoto" class="text-base bg-red-400 rounded-xl px-3 py-1 hover:text-white">Upload Photo</button>
         </div><br>
 
-        <h1 class="text-4xl mb-5"><input type="text" class="w-60" v-model="formData.firstName" placeholder="First Name" <br>
-        <input type="text" class="w-60" v-model="formData.lastName" placeholder="Last Name"></h1>
+        <h1 class="text-4xl mb-5"><input type="text" class="w-50" v-model="formData.firstName" placeholder="First Name" <br>
+        <input type="text" class="w-50" v-model="formData.lastName" placeholder="Last Name"></h1>
 
         <p class="text-lg"><input type="text" v-model="formData.username" placeholder="Username"></p>
 
         <p class="text-lg"><input type="email" v-model="formData.email" placeholder="Email"></p>
 
         <p v-if="formData.email !== store.currUser.email" class="text-lg mb-2"><input type="password" v-model="formData.currPass" placeholder="Current Password"></p>
-
-        <p v-for="err in [...userValsShown, ...firstValsShown, ...lastValsShown]" :key="err.id" class="text-red-600 text-sm"> {{ err.text }} </p>
 
         <button class="text-xl bg-red-400 rounded-xl px-3 py-1 hover:text-white mt-5" @click.prevent="handleModify" :disabled="!isFormValid">Save Changes</button>
 
