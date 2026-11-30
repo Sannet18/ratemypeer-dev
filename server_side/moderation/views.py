@@ -6,7 +6,7 @@ from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 
-from reviews.models import Report, ReportAppeal, Review
+from reviews.models import Report, ReportAppeal, AppealDecision, Review
 
 from django.contrib.auth import get_user_model
 from rest_framework.authtoken.models import Token
@@ -715,3 +715,124 @@ def unban_user(request, user_id):
         },
         status=200
     )
+
+
+# Appeal management. The SQL schema update must be applied before these endpoints are used.
+def _appeal_json(appeal):
+    return {
+        "id": str(appeal.id), "reportId": str(appeal.report_id),
+        "appellantId": str(appeal.appellant_id) if appeal.appellant_id else None,
+        "message": appeal.message, "status": appeal.status,
+        "createdAt": appeal.created_at,
+        "reviewedBy": str(appeal.reviewed_by_id) if appeal.reviewed_by_id else None,
+        "decisionReasoning": appeal.decision_reasoning,
+        "reviewedAt": appeal.reviewed_at,
+    }
+
+
+def _moderator_allowed(request):
+    return request.user.role == "moderator" and request.user.status == "active"
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def list_appeals(request):
+    if not _moderator_allowed(request):
+        return Response({"detail": "Moderator access required."}, status=403)
+    state = request.query_params.get("status")
+    if state and state not in ("pending", "approved", "rejected"):
+        return Response({"detail": "Invalid appeal status."}, status=400)
+    try:
+        limit = int(request.query_params.get("limit", "50"))
+        offset = int(request.query_params.get("offset", "0"))
+    except (TypeError, ValueError):
+        return Response({"detail": "Invalid pagination parameters."}, status=400)
+    if not 1 <= limit <= 100 or offset < 0:
+        return Response({"detail": "Invalid pagination parameters."}, status=400)
+    qs = ReportAppeal.objects.all().order_by("-created_at", "-id")
+    if state:
+        qs = qs.filter(status=state)
+    return Response({"count": qs.count(), "results": [_appeal_json(a) for a in qs[offset:offset+limit]]})
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def appeal_details(request, appeal_id):
+    if not _moderator_allowed(request):
+        return Response({"detail": "Moderator access required."}, status=403)
+    try:
+        appeal = ReportAppeal.objects.get(pk=appeal_id)
+    except ReportAppeal.DoesNotExist:
+        return Response({"detail": "Appeal not found."}, status=404)
+    return Response(_appeal_json(appeal))
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def appeal_history(request, appeal_id):
+    if not _moderator_allowed(request):
+        return Response({"detail": "Moderator access required."}, status=403)
+    if not ReportAppeal.objects.filter(pk=appeal_id).exists():
+        return Response({"detail": "Appeal not found."}, status=404)
+    decisions = AppealDecision.objects.filter(appeal_id=appeal_id).order_by("created_at", "id")
+    return Response([{
+        "id": str(d.id), "appealId": str(d.appeal_id),
+        "moderatorId": str(d.moderator_id) if d.moderator_id else None,
+        "decision": d.decision, "reasoning": d.reasoning, "createdAt": d.created_at,
+    } for d in decisions])
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def my_appeals(request):
+    appeals = ReportAppeal.objects.filter(appellant_id=request.user.id).order_by("-created_at", "-id")[:100]
+    return Response([_appeal_json(a) for a in appeals])
+
+
+def _decide_appeal(request, appeal_id, decision):
+    if not _moderator_allowed(request):
+        return Response({"detail": "Moderator access required."}, status=403)
+    reasoning = request.data.get("reasoning")
+    if not isinstance(reasoning, str) or not reasoning.strip():
+        return Response({"detail": "Moderator reasoning is required."}, status=400)
+    reasoning = reasoning.strip()
+    with transaction.atomic():
+        try:
+            appeal = ReportAppeal.objects.select_for_update().get(pk=appeal_id)
+        except ReportAppeal.DoesNotExist:
+            return Response({"detail": "Appeal not found."}, status=404)
+        if appeal.status != "pending":
+            return Response({"detail": "Appeal has already been decided."}, status=409)
+        if appeal.appellant_id == request.user.id:
+            return Response({"detail": "You cannot decide your own appeal."}, status=403)
+        # Lock the parent report to coordinate with other moderation operations.
+        report = Report.objects.select_for_update().get(pk=appeal.report_id)
+        if report.status != "confirmed":
+            return Response({"detail": "Original report is no longer confirmed."}, status=409)
+        appeal.status = decision
+        appeal.reviewed_by_id = request.user.id
+        appeal.decision_reasoning = reasoning
+        appeal.reviewed_at = timezone.now()
+        appeal.save(update_fields=["status", "reviewed_by", "decision_reasoning", "reviewed_at"])
+        AppealDecision.objects.create(appeal_id=appeal.id, moderator_id=request.user.id,
+                                      decision=decision, reasoning=reasoning)
+        if appeal.appellant_id is not None:
+            create_notification(
+                user_id=appeal.appellant_id,
+                notification_type="appeal_" + decision,
+                message=f"Your appeal for report #{appeal.report_id} was {decision}. Reason: {reasoning}",
+                report_id=appeal.report_id,
+            )
+    return Response(_appeal_json(appeal))
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def approve_appeal(request, appeal_id):
+    return _decide_appeal(request, appeal_id, "approved")
+
+
+@api_view(["POST"])
+@permission_classes([IsAuthenticated])
+def reject_appeal(request, appeal_id):
+    return _decide_appeal(request, appeal_id, "rejected")

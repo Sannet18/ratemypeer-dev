@@ -60,6 +60,21 @@ class ReportAppeal(models.Model):
     appellant = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.DO_NOTHING, null=True)
     message = models.TextField()
     created_at = models.DateTimeField(default=timezone.now)
+    status = models.TextField(default='pending')
+    reviewed_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.DO_NOTHING, null=True, related_name='reviewed_appeals', db_column='reviewed_by_id')
+    decision_reasoning = models.TextField(null=True)
+    reviewed_at = models.DateTimeField(null=True)
     class Meta:
         managed = False
         db_table = 'report_appeals'
+
+class AppealDecision(models.Model):
+    id = models.BigAutoField(primary_key=True)
+    appeal = models.ForeignKey(ReportAppeal, on_delete=models.DO_NOTHING, related_name='decisions')
+    moderator = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.DO_NOTHING, null=True)
+    decision = models.TextField()
+    reasoning = models.TextField()
+    created_at = models.DateTimeField(default=timezone.now)
+    class Meta:
+        managed = False
+        db_table = 'appeal_decisions' 

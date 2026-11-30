@@ -12,3 +12,4 @@ docker-compose.yml
 Dockerfile
 
 rate_my_peer_before_migration.backup
+coverage.xml
