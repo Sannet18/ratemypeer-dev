@@ -1,62 +1,111 @@
 <script setup>
+import NavBar from './NavBar.vue'
 
-import {ref, reactive, computed} from 'vue'
+import { ref, reactive, computed } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
-import { useStore } from '../stores/store.js'
+import { useReportStore } from '@/stores/reportStore'
+import { useNotificationStore } from '@/stores/notificationStore'
 
+const router = useRouter()
+const route = useRoute()
+const reportStore = useReportStore()
+const notificationStore = useNotificationStore()
 
-const router = useRouter();
-const route = useRoute();
-const store = useStore();
 const formData = reactive({
-    reason: "",
+  reason: '',
 })
 
-const isFormFilled = computed(() => {
-    return Object.values(formData).every(val => val.trim() !== '')
-})
+const errorMessage = ref('')
+const isSending = ref(false)
 
-const handleReport = async () => { 
-    const reviewId = route.query.reviewId
-    if (!reviewId) return
+const isFormValid = computed(() => formData.reason.trim() !== '')
 
-    if (isFormFilled.value) {
-        const success = await store.sendReport(reviewId, {...formData})
-        if (success) {
-            store.showSuccess()
-            router.push('/student') /*sends back to reported student account */
-        }
+async function handleReport() {
+  const reviewId = route.query.reviewId
+
+  if (!reviewId) {
+    errorMessage.value = 'No review was selected to report.'
+    return
+  }
+
+  if (!isFormValid.value) {
+    errorMessage.value = 'Please give a reason for the report.'
+    return
+  }
+
+  errorMessage.value = ''
+  isSending.value = true
+
+  try {
+    const success = await reportStore.sendReport(reviewId, { reason: formData.reason.trim() })
+
+    if (success) {
+      notificationStore.showSuccess('Report sent!')
+      router.push('/student') // back to the reported student's page
+    } else {
+      errorMessage.value = 'Could not send the report. Please try again.'
     }
+  } catch (error) {
+    errorMessage.value = 'Could not send the report. Please try again.'
+  } finally {
+    isSending.value = false
+  }
 }
-
 </script>
 
-
 <template>
+  <NavBar />
+  <main class="bg-[#fcd895] opacity-90 w-full p-20 flex-1">
+    <div id="report-formItem" class="flex justify-center items-center gap-10">
+      <div
+        class="w-110 rounded-xl px-10 py-10 bg-[#ffc457] border-solid border-transparent shadow-lg"
+      >
+        <h1 class="text-3xl text-center mb-6">Report a Review</h1>
 
-<div class="flex justify-center h-155">
+        <form @submit.prevent="handleReport" class="flex flex-col gap-3">
+          <div>
+            <label for="reasonInput">Reason for Report</label>
+            <textarea
+              id="reasonInput"
+              v-model="formData.reason"
+              rows="6"
+              class="field resize-none border border-transparent rounded-md p-2 w-full focus:outline-none focus:ring-2 focus:ring-[#9e2028]"
+              placeholder="This review is..."
+            ></textarea>
+          </div>
 
-<div class="h-100 w-100 rounded-xl px-10 py-12 bg-[#ffc457] border-solid border-3 flex justify-center items-center">
+          <span class="text-red-800 text-xs" v-if="errorMessage">{{ errorMessage }}</span>
 
-    <div class="flex-row">
+          <button
+            type="submit"
+            :disabled="!isFormValid || isSending"
+            class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 mt-2 hover:text-red-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-black"
+          >
+            {{ isSending ? 'Sending...' : 'Submit Report' }}
+          </button>
 
-    <h1 class="text-2xl">Please Fill Out a Report Ticket</h1><br>
-    <form>
-
-        <label for="message">Reason for Report:</label><br>
-        <textarea v-model="formData.reason" class="bg-white rounded-xl h-40 w-80 mt-2 px-4 py-2" placeholder="This review is..."></textarea><br><br>
-
-
-        <button @click.prevent="handleReport" :disabled="!isFormFilled" class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700">Submit Report</button>
-
-    </form>
-
-    </div> 
-
-</div>
-
-</div>
-
+          <p class="text-sm text-center">
+            Changed your mind?
+            <RouterLink to="/student" class="underline hover:text-red-700">Go back</RouterLink>
+          </p>
+        </form>
+      </div>
+    </div>
+  </main>
 </template>
 
-<style scoped></style>
+<style scoped>
+#report-formItem {
+  padding: 100px;
+}
+
+.field {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 14px;
+  border-radius: 12px;
+  background-color: white;
+}
+</style>
