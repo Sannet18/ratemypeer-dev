@@ -43,7 +43,8 @@ async function handleReport() {
       notificationStore.showSuccess('Report sent!')
       router.push('/student') // back to the reported student's page
     } else {
-      errorMessage.value = 'Could not send the report. Please try again.'
+      // messages like "Already reported by you." from the server
+      errorMessage.value = reportStore.errorState || 'Could not send the report. Please try again.'
     }
   } catch (error) {
     errorMessage.value = 'Could not send the report. Please try again.'
@@ -57,9 +58,7 @@ async function handleReport() {
   <NavBar />
   <main class="bg-[#fcd895] opacity-90 w-full p-20 flex-1">
     <div id="report-formItem" class="flex justify-center items-center gap-10">
-      <div
-        class="w-110 rounded-xl px-10 py-10 bg-[#ffc457] border-solid border-transparent shadow-lg"
-      >
+      <div class="w-110 rounded-xl px-10 py-10 bg-[#ffc457] border-solid border-3">
         <h1 class="text-3xl text-center mb-6">Report a Review</h1>
 
         <form @submit.prevent="handleReport" class="flex flex-col gap-3">
@@ -69,7 +68,7 @@ async function handleReport() {
               id="reasonInput"
               v-model="formData.reason"
               rows="6"
-              class="field resize-none border border-transparent rounded-md p-2 w-full focus:outline-none focus:ring-2 focus:ring-[#9e2028]"
+              class="field resize-none"
               placeholder="This review is..."
             ></textarea>
           </div>

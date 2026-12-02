@@ -11,14 +11,16 @@ const notificationStore = useNotificationStore()
 const route = useRoute()
 const router = useRouter()
 
-// which pages show what
-const guestPages = ['/', '/signup', '/verify', '/signin']
-const authPages = ['/home', '/student', '/account', '/review', '/report']
+// pages where the search bar is hidden
 const noSearchPages = ['/signin', '/verify', '/signup', '/account']
-
-const isGuestPage = computed(() => guestPages.includes(route.path))
-const isAuthPage = computed(() => authPages.includes(route.path))
 const showSearchBar = computed(() => !noSearchPages.includes(route.path))
+
+const loggedIn = computed(() => userStore.isAuth)
+
+const homeLink = computed(() => (loggedIn.value ? '/home' : '/'))
+
+const showLogIn = computed(() => route.path !== '/signin')
+const showSignUp = computed(() => !['/signup', '/verify'].includes(route.path))
 
 const search = ref('')
 const showResults = ref(false)
@@ -86,10 +88,7 @@ const navButton =
     <div class="flex items-center shrink-0">
       <img src="/Bridgewater-College-BC-Mark.png" class="h-13" alt="Bridgewater College logo" />
 
-      <RouterLink
-        :to="userStore.isAuth ? '/home' : '/'"
-        class="hidden md:inline text-white text-xl ml-5 whitespace-nowrap"
-      >
+      <RouterLink :to="homeLink" class="hidden md:inline text-white text-xl ml-5 whitespace-nowrap">
         RateMyPeers
       </RouterLink>
     </div>
@@ -131,16 +130,16 @@ const navButton =
     </div>
 
     <div class="flex justify-end items-center gap-3 shrink-0 ml-auto">
-      <template v-if="isGuestPage">
+      <template v-if="!loggedIn">
         <RouterLink
-          v-if="route.path !== '/signin'"
+          v-if="showLogIn"
           to="/signin"
           class="text-white text-lg px-2 py-2 whitespace-nowrap hover:text-[#ffc457]"
         >
           Log In
         </RouterLink>
         <RouterLink
-          v-if="route.path === '/' || route.path === '/signin'"
+          v-if="showSignUp"
           to="/signup"
           class="bg-[#470c0c] text-white px-3 py-2 rounded-xl whitespace-nowrap hover:bg-[#9e2028]"
         >
@@ -148,7 +147,7 @@ const navButton =
         </RouterLink>
       </template>
 
-      <template v-if="isAuthPage">
+      <template v-else>
         <div class="relative">
           <button
             @click="toggleNotifs"

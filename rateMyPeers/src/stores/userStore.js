@@ -7,7 +7,6 @@ import { getAuth, setToken, removeToken } from '../../util/auth'
 //   { detail: "Incorrect current password." }          <- from the views
 //   { username: ["Username already exists."] }          <- from serializer validation
 //   { currentPassword: "Required to change email..." }  <- from serializer validate()
-//  got from AI
 function readError(result, fallback) {
   if (!result) return fallback
   if (typeof result === 'string') return result
@@ -42,6 +41,10 @@ export const useUserStore = defineStore('userStore', () => {
   const searchResults = ref([])
 
   const isAuth = computed(() => !!currUser.value?.username)
+
+  // every user has a role on the backend: 'user' or 'moderator'
+  // (the server has to send `role` with the user, see public_user() in accounts/views.py)
+  const isMod = computed(() => currUser.value?.role === 'moderator')
 
   const URL = 'http://100.74.0.42:8000/api'
 
@@ -367,6 +370,7 @@ export const useUserStore = defineStore('userStore', () => {
   return {
     currUser,
     isAuth,
+    isMod,
     errorState,
     isLoading,
     successMsg,
