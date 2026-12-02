@@ -95,3 +95,69 @@ class ModerationTests(SimpleTestCase):
             message="A new appeal for report #5 requires review.",
             report_id=5
         )
+
+    def get(self, url, view, user=None, **kwargs):
+        req = self.factory.get(url)
+        force_authenticate(req, user=user or self.moderator)
+        return view(req, **kwargs)
+
+    def test_non_moderator_cannot_list_users(self):
+        response = self.get("/api/moderation/users", views.moderation_users, user=self.regular)
+        self.assertEqual(response.status_code, 403)
+
+    def test_banned_moderator_cannot_list_users(self):
+        banned_mod = SimpleNamespace(id=8, role="moderator", status="banned", is_authenticated=True)
+        response = self.get("/api/moderation/users", views.moderation_users, user=banned_mod)
+        self.assertEqual(response.status_code, 403)
+
+    def test_list_users_rejects_invalid_status(self):
+        response = self.get("/api/moderation/users?status=deleted", views.moderation_users)
+        self.assertEqual(response.status_code, 400)
+
+    def test_list_users_rejects_invalid_pagination(self):
+        for query in ("limit=0", "limit=101", "skip=-1", "limit=abc"):
+            response = self.get(f"/api/moderation/users?{query}", views.moderation_users)
+            self.assertEqual(response.status_code, 400, query)
+
+    @patch("moderation.views.get_confirmed_violations")
+    @patch("moderation.views.User.objects")
+    def test_list_users_returns_violations_and_ban_status(self, users_manager, violations):
+        banned = SimpleNamespace(id=3, first_name="Gone", last_name="Away", username="gone",
+                                 email="gone@eagles.bridgewater.edu", role="user",
+                                 status="banned", ban_reason="Spam")
+        active = SimpleNamespace(id=4, first_name="Sam", last_name="Lee", username="samlee",
+                                 email="slee@eagles.bridgewater.edu", role="user",
+                                 status="active", ban_reason=None)
+        qs = Mock()
+        users_manager.all.return_value = qs
+        qs.filter.return_value = qs
+        qs.count.return_value = 2
+        qs.order_by.return_value = [banned, active]
+        violations.side_effect = lambda user_id: {3: 2, 4: 0}[user_id]
+
+        response = self.get("/api/moderation/users", views.moderation_users)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data["count"], 2)
+        first, second = response.data["results"]
+        self.assertEqual(first["username"], "gone")
+        self.assertEqual(first["status"], "banned")
+        self.assertEqual(first["banReason"], "Spam")
+        self.assertEqual(first["confirmedViolations"], 2)
+        self.assertEqual(second["confirmedViolations"], 0)
+        # banned users are listed first
+        qs.order_by.assert_called_once_with("-status", "username", "id")
+
+    @patch("moderation.views.get_confirmed_violations", return_value=0)
+    @patch("moderation.views.User.objects")
+    def test_list_users_status_filter(self, users_manager, violations):
+        qs = Mock()
+        users_manager.all.return_value = qs
+        qs.filter.return_value = qs
+        qs.count.return_value = 0
+        qs.order_by.return_value = []
+
+        response = self.get("/api/moderation/users?status=banned", views.moderation_users)
+
+        self.assertEqual(response.status_code, 200)
+        qs.filter.assert_called_once_with(status="banned")

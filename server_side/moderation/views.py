@@ -1,6 +1,7 @@
 from django.db import transaction
 from django.db.models import Exists, OuterRef
 from django.utils import timezone
+from django.db.models import Q
 
 from rest_framework.decorators import api_view, permission_classes
 from rest_framework.permissions import IsAuthenticated
@@ -836,3 +837,63 @@ def approve_appeal(request, appeal_id):
 @permission_classes([IsAuthenticated])
 def reject_appeal(request, appeal_id):
     return _decide_appeal(request, appeal_id, "rejected")
+
+
+
+@api_view(["GET"])
+@permission_classes([IsAuthenticated])
+def moderation_users(request):
+
+    if not _moderator_allowed(request):
+        return Response({"detail": "Moderator access required."}, status=403)
+
+    # Filters
+    user_status = request.query_params.get("status", "all")
+    if user_status not in ("all", "active", "banned"):
+        return Response({"detail": "Invalid status."}, status=400)
+
+    # Pagination
+    try:
+        limit = int(request.query_params.get("limit", 50))
+        skip = int(request.query_params.get("skip", 0))
+    except (TypeError, ValueError):
+        return Response({"detail": "limit and skip must be integers."}, status=400)
+
+    if not 1 <= limit <= 100 or skip < 0:
+        return Response({"detail": "Invalid pagination values."}, status=400)
+
+    users = User.objects.all()
+
+    if user_status != "all":
+        users = users.filter(status=user_status)
+
+    search = request.query_params.get("search", "").strip()
+    if search:
+        users = users.filter(
+            Q(username__icontains=search)
+            | Q(first_name__icontains=search)
+            | Q(last_name__icontains=search)
+            | Q(email__icontains=search)
+        )
+
+    total = users.count()
+
+    # banned users first, then alphabetical
+    users = users.order_by("-status", "username", "id")[skip:skip + limit]
+
+    results = [
+        {
+            "id": str(u.id),
+            "firstName": u.first_name,
+            "lastName": u.last_name,
+            "username": u.username,
+            "email": u.email,
+            "role": u.role,
+            "status": u.status,
+            "banReason": u.ban_reason,
+            "confirmedViolations": get_confirmed_violations(u.id),
+        }
+        for u in users
+    ]
+
+    return Response({"count": total, "results": results}, status=200)

@@ -68,6 +68,7 @@ def public_user(user, include_status=True):
     data = {'id': str(user.id), 'firstName': user.first_name, 'lastName': user.last_name, 'username': user.username, 'email': user.email, 'emailVerified': user.email_verified_at is not None, 'profilePhotoUrl': user.profile_photo_url}
     if include_status:
         data['status'] = user.status
+        data['role'] = user.role
     return data
 
 

@@ -15,4 +15,5 @@ urlpatterns = [
     path("reports/<int:report_id>/appeal", views.appeal_report, name="moderation-appeal-report"),
     path("users/<int:user_id>/ban", views.ban_user, name="moderation-ban-user"),
     path("users/<int:user_id>/unban", views.unban_user, name="moderation-unban-user"),
+    path("moderation/users", views.moderation_users, name="moderation-users"),
 ]
