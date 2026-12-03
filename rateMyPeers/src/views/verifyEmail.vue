@@ -1,7 +1,7 @@
 <script setup>
 import NavBar from './NavBar.vue'
 
-import { ref, reactive, computed } from 'vue'
+import { ref, reactive, computed, onUnmounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useUserStore } from '@/stores/userStore'
 import { useNotificationStore } from '@/stores/notificationStore'
@@ -10,23 +10,71 @@ const router = useRouter()
 const route = useRoute()
 const userStore = useUserStore()
 const notificationStore = useNotificationStore()
-const formData = reactive({
-  email: '',
-  code: '',
-})
+
+const formData = reactive({ email: route.query.email || '', code: '' })
+
+const errorMessage = ref('')
 
 const isFormFilled = computed(() => {
   return Object.values(formData).every((val) => val.trim() !== '')
 })
 
+function cleanCode() {
+  formData.code = formData.code.replace(/\D/g, '').slice(0, 6)
+  errorMessage.value = ''
+}
+
 const handleVerify = async () => {
-  notificationStore.showSuccess('email successfully verified!')
-  if (isFormFilled.value) {
-    const success = await userStore.verifyEmail({ ...formData })
-    if (success) {
-      notificationStore.showSuccess('email successfully verified!')
-      router.push('/signin')
-    }
+  if (!isFormFilled.value || userStore.isLoading) return
+  errorMessage.value = ''
+
+  const success = await userStore.verifyEmail({
+    email: formData.email.trim(),
+    code: formData.code.trim(),
+  })
+
+  if (success) {
+    notificationStore.showSuccess('Email successfully verified!')
+
+    router.push(userStore.isAuth ? '/account' : '/signin')
+  } else {
+    errorMessage.value = userStore.errorState || 'Could not verify your email.'
+  }
+}
+
+const COOLDOWN = 60 // seconds to wait before resending again
+const cooldownLeft = ref(0)
+const isResending = ref(false)
+let timer = null
+
+function startCooldown() {
+  cooldownLeft.value = COOLDOWN
+  clearInterval(timer)
+  timer = setInterval(() => {
+    cooldownLeft.value--
+    if (cooldownLeft.value <= 0) clearInterval(timer)
+  }, 1000)
+}
+
+onUnmounted(() => clearInterval(timer))
+
+async function handleResend() {
+  if (!formData.email.trim()) {
+    errorMessage.value = 'Enter your email address first.'
+    return
+  }
+
+  errorMessage.value = ''
+  isResending.value = true
+  const success = await userStore.resendVerification(formData.email.trim())
+  isResending.value = false
+
+  if (success) {
+    notificationStore.showSuccess('If that email needs verifying, a new code is on its way.')
+    formData.code = ''
+    startCooldown()
+  } else {
+    errorMessage.value = userStore.errorState || 'Could not send a new code.'
   }
 }
 </script>
@@ -43,7 +91,8 @@ const handleVerify = async () => {
             <input
               id="emailInput"
               type="email"
-              v-model="email"
+              v-model="formData.email"
+              @input="errorMessage = ''"
               class="field focus:outline-none focus:ring-2 focus:ring-[#9e2028]"
               placeholder="jdoe@eagles.bridgewater.edu"
             />
@@ -53,18 +102,43 @@ const handleVerify = async () => {
             <input
               id="codeInput"
               v-model="formData.code"
+              @input="cleanCode"
+              inputmode="numeric"
+              autocomplete="one-time-code"
               class="field focus:outline-none focus:ring-2 focus:ring-[#9e2028]"
               maxLength="6"
+              placeholder="123456"
             />
           </div>
 
+          <span v-if="errorMessage" class="text-red-800 text-xs">{{ errorMessage }}</span>
+
           <button
-            @click.prevent="handleVerify"
-            :disabled="!isFormFilled"
-            class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700"
+            type="submit"
+            :disabled="!isFormFilled || userStore.isLoading"
+            class="text-xl bg-[#ffb01c] rounded-xl px-4 py-2 hover:text-red-700 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:text-black"
           >
-            Verify Email
+            {{ userStore.isLoading ? 'Verifying...' : 'Verify Email' }}
           </button>
+
+          <!-- resend: waits 60s between sends (the backend allows 5 per hour) -->
+          <p class="text-sm text-center">
+            Didn't get a code?
+            <button
+              type="button"
+              @click="handleResend"
+              :disabled="isResending || cooldownLeft > 0"
+              class="underline hover:text-red-700 cursor-pointer disabled:no-underline disabled:cursor-not-allowed disabled:hover:text-black"
+            >
+              {{
+                isResending
+                  ? 'Sending...'
+                  : cooldownLeft > 0
+                    ? `Resend in ${cooldownLeft}s`
+                    : 'Resend code'
+              }}
+            </button>
+          </p>
         </form>
       </div>
     </div>

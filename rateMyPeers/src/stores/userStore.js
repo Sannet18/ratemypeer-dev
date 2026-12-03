@@ -43,7 +43,7 @@ export const useUserStore = defineStore('userStore', () => {
   const isAuth = computed(() => !!currUser.value?.username)
 
   // every user has a role on the backend: 'user' or 'moderator'
-  // (the server has to send `role` with the user, see public_user() in accounts/views.py)
+  // I set the mods on the backend though, haven't implemented the frontend for it yet
   const isMod = computed(() => currUser.value?.role === 'moderator')
 
   const URL = 'http://100.74.0.42:8000/api'
@@ -63,7 +63,6 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // create a new account
-  // POST /api/user -> 201 user | 400 { field: [msgs] } | 409 { detail }
   async function createUser(user) {
     errorState.value = ''
     successMsg.value = ''
@@ -104,7 +103,6 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // log in
-  // POST /api/user/login -> 200 { authToken, user } | 401 wrong details | 403 unverified/banned | 429
   async function signIn(user) {
     errorState.value = ''
     successMsg.value = ''
@@ -147,7 +145,6 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // check the 6-digit code sent by email
-  // POST /api/verify-email { email, code } -> 200 user | 400/404 { detail } | 429
   async function verifyEmail(data) {
     errorState.value = ''
     successMsg.value = ''
@@ -191,7 +188,6 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // send a new verification code
-  // POST /api/verify-email/resend { email } -> always 204 (or 429)
   async function resendVerification(email) {
     errorState.value = ''
 
@@ -220,7 +216,6 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // edit account
-  // PATCH /api/user -> 200 user | 400 { field: msg } | 401 | 403 { detail } | 409 { detail }
   // changing email needs currentPassword, and the server marks the new email as unverified
   async function modifyAcc(user) {
     errorState.value = ''
@@ -263,7 +258,6 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // search students by name or username
-  // GET /api/users?search=... -> [ { id, firstName, lastName, username, profilePhotoUrl } ]
   async function findUser(search) {
     if (!search.trim()) {
       searchResults.value = []
@@ -296,7 +290,6 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // get the signed-in user's details
-  // GET /api/user -> 200 { id, firstName, lastName, username, email, emailVerified, profilePhotoUrl, status }
   async function getProfile() {
     errorState.value = ''
 
@@ -322,7 +315,7 @@ export const useUserStore = defineStore('userStore', () => {
   }
 
   // upload a profile photo
-  // NOTE: the backend does not have this endpoint yet (no /api/profile-photo route).
+  // the backend does not have this endpoint yet (no /api/profile-photo route).
   // ProfileView hides the photo button until PHOTO_UPLOAD_ENABLED is set to true.
   async function setPfp(file) {
     errorState.value = ''
@@ -342,7 +335,6 @@ export const useUserStore = defineStore('userStore', () => {
         body: uploadData,
       })
 
-      // Django's 404 page is HTML, not JSON, so don't let .json() crash
       const result = await response.json().catch(() => null)
 
       if (!response.ok) {
